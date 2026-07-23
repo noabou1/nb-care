@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="NB Care - Assistant personnel de santé et de rappels." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>NB Care</title>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>NB Care</h1>
+      <p>Votre santé, au bon moment.</p>
+    </div>
+    <button id="notifyBtn" class="secondary">Activer les notifications</button>
+  </header>
+
+  <main>
+    <section id="home" class="view active">
+      <div class="hero-card">
+        <div>
+          <span class="eyebrow">Aujourd’hui</span>
+          <h2 id="todayLabel"></h2>
+          <p id="summaryText">Aucun rappel prévu pour aujourd’hui.</p>
+        </div>
+        <div class="hero-badge">❤</div>
+      </div>
+
+      <div class="grid">
+        <article class="stat-card">
+          <span>Médicaments actifs</span>
+          <strong id="medCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Rendez-vous à venir</span>
+          <strong id="apptCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Profils familiaux</span>
+          <strong id="profileCount">1</strong>
+        </article>
+      </div>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>Prochains rappels</h3>
+          <button class="link-btn" data-go="medicines">Ajouter</button>
+        </div>
+        <div id="upcomingList" class="list empty">Aucun rappel enregistré.</div>
+      </section>
+    </section>
+
+    <section id="medicines" class="view">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Traitements</span>
+          <h2>Médicaments</h2>
+        </div>
+      </div>
+
+      <form id="medicineForm" class="panel form-grid">
+        <label>Profil
+          <select id="medProfile"></select>
+        </label>
+        <label>Nom du médicament
+          <input id="medName" required placeholder="Ex. Amoxicilline" />
+        </label>
+        <label>Dose
+          <input id="medDose" required placeholder="Ex. 1 comprimé" />
+        </label>
+        <label>Heure
+          <input id="medTime" type="time" required />
+        </label>
+        <label>Date de début
+          <input id="medStart" type="date" required />
+        </label>
+        <label>Nombre de jours
+          <input id="medDays" type="number" min="1" value="7" required />
+        </label>
+        <label>Stock initial
+          <input id="medStock" type="number" min="0" value="0" />
+        </label>
+        <label class="full">Instructions
+          <textarea id="medNotes" placeholder="Après le repas, avec de l’eau…"></textarea>
+        </label>
+        <button class="primary full" type="submit">Enregistrer le médicament</button>
+      </form>
+
+      <div id="medicineList" class="list"></div>
+    </section>
+
+    <section id="appointments" class="view">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Calendrier médical</span>
+          <h2>Rendez-vous</h2>
+        </div>
+      </div>
+
+      <form id="appointmentForm" class="panel form-grid">
+        <label>Profil
+          <select id="apptProfile"></select>
+        </label>
+        <label>Spécialité ou médecin
+          <input id="apptDoctor" required placeholder="Ex. Cardiologue" />
+        </label>
+        <label>Date
+          <input id="apptDate" type="date" required />
+        </label>
+        <label>Heure
+          <input id="apptTime" type="time" required />
+        </label>
+        <label class="full">Lieu
+          <input id="apptPlace" placeholder="Cabinet, clinique ou adresse" />
+        </label>
+        <label class="full">Notes
+          <textarea id="apptNotes" placeholder="Documents à apporter…"></textarea>
+        </label>
+        <button class="primary full" type="submit">Ajouter le rendez-vous</button>
+      </form>
+
+      <div id="appointmentList" class="list"></div>
+    </section>
+
+    <section id="family" class="view">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Suivi familial</span>
+          <h2>Profils</h2>
+        </div>
+      </div>
+
+      <form id="profileForm" class="panel form-grid">
+        <label>Nom
+          <input id="profileName" required placeholder="Ex. Sara" />
+        </label>
+        <label>Relation
+          <select id="profileRelation">
+            <option>Moi</option>
+            <option>Conjoint(e)</option>
+            <option>Enfant</option>
+            <option>Parent</option>
+            <option>Autre</option>
+          </select>
+        </label>
+        <label>Date de naissance
+          <input id="profileBirth" type="date" />
+        </label>
+        <label>Groupe sanguin
+          <select id="profileBlood">
+            <option value="">Non renseigné</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+          </select>
+        </label>
+        <button class="primary full" type="submit">Ajouter un profil</button>
+      </form>
+
+      <div id="profileList" class="list"></div>
+    </section>
+
+    <section id="cycle" class="view">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Espace privé</span>
+          <h2>Suivi du cycle</h2>
+        </div>
+      </div>
+
+      <form id="cycleForm" class="panel form-grid">
+        <label>Premier jour des dernières règles
+          <input id="cycleStart" type="date" required />
+        </label>
+        <label>Durée moyenne du cycle
+          <input id="cycleLength" type="number" min="20" max="45" value="28" required />
+        </label>
+        <label>Durée moyenne des règles
+          <input id="periodLength" type="number" min="1" max="10" value="5" required />
+        </label>
+        <label class="full">Notes
+          <textarea id="cycleNotes" placeholder="Douleurs, humeur, symptômes…"></textarea>
+        </label>
+        <button class="primary full" type="submit">Calculer et enregistrer</button>
+      </form>
+
+      <div id="cycleResult" class="panel hidden"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="home">⌂<span>Accueil</span></button>
+    <button class="nav-btn" data-target="medicines">✚<span>Médicaments</span></button>
+    <button class="nav-btn" data-target="appointments">◷<span>Rendez-vous</span></button>
+    <button class="nav-btn" data-target="family">♙<span>Famille</span></button>
+    <button class="nav-btn" data-target="cycle">◌<span>Cycle</span></button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
