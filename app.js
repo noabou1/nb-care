@@ -1,6 +1,6 @@
-const STORAGE_KEY = "nbCareDataV5";
-const PREVIOUS_STORAGE_KEY = "nbCareDataV4";
-const LEGACY_STORAGE_KEYS = ["nbCareDataV3", "nbCareDataV2", "nbCareDataV1"];
+const STORAGE_KEY = "nbCareDataV6";
+const PREVIOUS_STORAGE_KEY = "nbCareDataV5";
+const LEGACY_STORAGE_KEYS = ["nbCareDataV4", "nbCareDataV3", "nbCareDataV2", "nbCareDataV1"];
 const ONBOARDING_KEY = "nbCareOnboardingV3";
 const DOC_DB_NAME = "nbCareDocumentsV1";
 const DOC_STORE = "files";
@@ -12,7 +12,7 @@ const todayISO = () => {
   return new Date(d.getTime() - offset * 60000).toISOString().slice(0, 10);
 };
 const defaultData = () => ({
-  version: 4,
+  version: 6,
   profiles: [{ id: uid(), name: "Mon profil", relation: "Moi", birth: "", blood: "", allergies: "", emergencyName: "", emergencyPhone: "" }],
   medicines: [],
   appointments: [],
@@ -23,7 +23,7 @@ const defaultData = () => ({
   taken: {},
   skipped: {},
   snoozes: [],
-  settings: { discreetMode: false }
+  settings: { discreetMode: false, language: "fr", seniorMode: false, textSize: "standard" }
 });
 
 let data = loadData();
@@ -92,7 +92,7 @@ const UI_TRANSLATIONS = {
     "Historique":"History", "Toute la famille":"Whole family", "Statut":"Status", "Tous":"All", "Prises":"Taken", "Ignorées":"Skipped", "Période":"Period", "7 jours":"7 days", "30 jours":"30 days", "90 jours":"90 days", "1 an":"1 year",
     "Préférences":"Preferences", "Réglages":"Settings", "Langue":"Language", "Choisir la langue d’affichage de NB Care.":"Choose NB Care display language.", "Notifications":"Notifications", "Activer":"Enable", "Mode discret":"Discreet mode", "Sauvegarder mes données":"Back up my data", "Exporter":"Export", "Restaurer une sauvegarde":"Restore a backup", "Importer":"Import", "Réinitialiser NB Care":"Reset NB Care", "Effacer toutes mes données":"Delete all my data",
     "Accueil":"Home", "Famille":"Family", "Français":"French", "Mes documents":"My documents", "Prévention":"Prevention", "Suivi des vaccinations":"Vaccination tracking", "Suivi personnel":"Personal tracking", "Toutes les mesures":"All measurements", "Tension artérielle":"Blood pressure", "Glycémie":"Blood glucose", "Poids":"Weight", "Température":"Temperature", "Fréquence cardiaque":"Heart rate",
-    "Copier la fiche":"Copy health card", "Imprimer / PDF":"Print / PDF", "Partage":"Sharing", "Résumé médecin":"Doctor summary", "Générer le résumé":"Generate summary", "Copier":"Copy", "Changer de langue":"Change language", "Choisir la langue":"Choose language"
+    "Copier la fiche":"Copy health card", "Imprimer / PDF":"Print / PDF", "Partage":"Sharing", "Résumé médecin":"Doctor summary", "Générer le résumé":"Generate summary", "Copier":"Copy", "Changer de langue":"Change language", "Choisir la langue":"Choose language", "Accessibilité":"Accessibility", "Mode senior":"Senior mode", "Simplifie l’accueil et agrandit les actions essentielles.":"Simplifies the home screen and enlarges essential actions.", "Taille du texte":"Text size", "Standard":"Standard", "Grande":"Large", "Très grande":"Extra large"
   },
   es: {
     "Votre santé, sans oubli":"Tu salud, sin olvidos", "Bienvenue":"Bienvenido", "Votre santé, sans jamais rien oublier.":"Tu salud, sin olvidar nunca nada.",
@@ -104,7 +104,7 @@ const UI_TRANSLATIONS = {
     "Votre espace":"Tu espacio", "Plus":"Más", "Fiche santé":"Ficha de salud", "Documents médicaux":"Documentos médicos", "Vaccinations":"Vacunas", "Mesures santé":"Mediciones de salud", "Historique des prises":"Historial de tomas", "Résumé pour mon médecin":"Resumen para mi médico", "Réglages & confidentialité":"Ajustes y privacidad", "Suivi du cycle":"Seguimiento del ciclo",
     "Historique":"Historial", "Toute la famille":"Toda la familia", "Statut":"Estado", "Tous":"Todos", "Prises":"Tomadas", "Ignorées":"Omitidas", "Période":"Periodo", "7 jours":"7 días", "30 jours":"30 días", "90 jours":"90 días", "1 an":"1 año",
     "Préférences":"Preferencias", "Réglages":"Ajustes", "Langue":"Idioma", "Choisir la langue d’affichage de NB Care.":"Elige el idioma de NB Care.", "Notifications":"Notificaciones", "Activer":"Activar", "Mode discret":"Modo discreto", "Sauvegarder mes données":"Guardar mis datos", "Exporter":"Exportar", "Restaurer une sauvegarde":"Restaurar copia", "Importer":"Importar", "Réinitialiser NB Care":"Restablecer NB Care", "Effacer toutes mes données":"Borrar todos mis datos",
-    "Accueil":"Inicio", "Famille":"Familia", "Français":"Francés", "Mes documents":"Mis documentos", "Prévention":"Prevención", "Suivi des vaccinations":"Seguimiento de vacunas", "Suivi personnel":"Seguimiento personal", "Toutes les mesures":"Todas las mediciones", "Tension artérielle":"Presión arterial", "Glycémie":"Glucemia", "Poids":"Peso", "Température":"Temperatura", "Fréquence cardiaque":"Frecuencia cardíaca", "Copier la fiche":"Copiar ficha", "Imprimer / PDF":"Imprimir / PDF", "Changer de langue":"Cambiar idioma", "Choisir la langue":"Elegir idioma"
+    "Accueil":"Inicio", "Famille":"Familia", "Français":"Francés", "Mes documents":"Mis documentos", "Prévention":"Prevención", "Suivi des vaccinations":"Seguimiento de vacunas", "Suivi personnel":"Seguimiento personal", "Toutes les mesures":"Todas las mediciones", "Tension artérielle":"Presión arterial", "Glycémie":"Glucemia", "Poids":"Peso", "Température":"Temperatura", "Fréquence cardiaque":"Frecuencia cardíaca", "Copier la fiche":"Copiar ficha", "Imprimer / PDF":"Imprimir / PDF", "Changer de langue":"Cambiar idioma", "Choisir la langue":"Elegir idioma", "Accessibilité":"Accesibilidad", "Mode senior":"Modo senior", "Simplifie l’accueil et agrandit les actions essentielles.":"Simplifica el inicio y amplía las acciones esenciales.", "Taille du texte":"Tamaño del texto", "Standard":"Estándar", "Grande":"Grande", "Très grande":"Muy grande"
   },
   ar: {
     "Votre santé, sans oubli":"صحتك، بلا نسيان", "Bienvenue":"مرحباً", "Votre santé, sans jamais rien oublier.":"صحتك، دون أن تنسى شيئاً.",
@@ -116,7 +116,7 @@ const UI_TRANSLATIONS = {
     "Votre espace":"مساحتك", "Plus":"المزيد", "Fiche santé":"بطاقة الصحة", "Documents médicaux":"الوثائق الطبية", "Vaccinations":"اللقاحات", "Mesures santé":"القياسات الصحية", "Historique des prises":"سجل الجرعات", "Résumé pour mon médecin":"ملخص للطبيب", "Réglages & confidentialité":"الإعدادات والخصوصية", "Suivi du cycle":"متابعة الدورة",
     "Historique":"السجل", "Toute la famille":"كل العائلة", "Statut":"الحالة", "Tous":"الكل", "Prises":"تم أخذها", "Ignorées":"تم تجاوزها", "Période":"الفترة", "7 jours":"7 أيام", "30 jours":"30 يوماً", "90 jours":"90 يوماً", "1 an":"سنة واحدة",
     "Préférences":"التفضيلات", "Réglages":"الإعدادات", "Langue":"اللغة", "Choisir la langue d’affichage de NB Care.":"اختر لغة عرض NB Care.", "Notifications":"الإشعارات", "Activer":"تفعيل", "Mode discret":"الوضع الخاص", "Sauvegarder mes données":"نسخ بياناتي احتياطياً", "Exporter":"تصدير", "Restaurer une sauvegarde":"استعادة نسخة احتياطية", "Importer":"استيراد", "Réinitialiser NB Care":"إعادة ضبط NB Care", "Effacer toutes mes données":"حذف جميع بياناتي",
-    "Accueil":"الرئيسية", "Famille":"العائلة", "Français":"الفرنسية", "Mes documents":"وثائقي", "Prévention":"الوقاية", "Suivi des vaccinations":"متابعة اللقاحات", "Suivi personnel":"المتابعة الشخصية", "Toutes les mesures":"كل القياسات", "Tension artérielle":"ضغط الدم", "Glycémie":"سكر الدم", "Poids":"الوزن", "Température":"الحرارة", "Fréquence cardiaque":"نبض القلب", "Copier la fiche":"نسخ البطاقة", "Imprimer / PDF":"طباعة / PDF", "Changer de langue":"تغيير اللغة", "Choisir la langue":"اختر اللغة"
+    "Accueil":"الرئيسية", "Famille":"العائلة", "Français":"الفرنسية", "Mes documents":"وثائقي", "Prévention":"الوقاية", "Suivi des vaccinations":"متابعة اللقاحات", "Suivi personnel":"المتابعة الشخصية", "Toutes les mesures":"كل القياسات", "Tension artérielle":"ضغط الدم", "Glycémie":"سكر الدم", "Poids":"الوزن", "Température":"الحرارة", "Fréquence cardiaque":"نبض القلب", "Copier la fiche":"نسخ البطاقة", "Imprimer / PDF":"طباعة / PDF", "Changer de langue":"تغيير اللغة", "Choisir la langue":"اختر اللغة", "Accessibilité":"إمكانية الوصول", "Mode senior":"وضع كبار السن", "Simplifie l’accueil et agrandit les actions essentielles.":"يبسّط الصفحة الرئيسية ويكبّر الإجراءات الأساسية.", "Taille du texte":"حجم النص", "Standard":"عادي", "Grande":"كبير", "Très grande":"كبير جدًا"
   }
 };
 const PLACEHOLDER_TRANSLATIONS = {
@@ -289,43 +289,14 @@ function getUpcoming() {
   const appointments = data.appointments.filter(a => a.date >= today).map(a => ({ type:"appointment", title:a.doctor, when:a.date === today ? a.time : formatShortDate(a.date), key:`${a.date}T${a.time}`, profile:profileName(a.profileId) }));
   return [...doses, ...appointments].sort((a,b) => a.key.localeCompare(b.key)).slice(0, 6);
 }
-
 function dashboardSummaryText(total, pending, done, skipped) {
   const lang = currentLanguage();
-
-  if (total === 0) {
-    return {
-      fr: "Aucune prise prévue pour aujourd’hui.",
-      en: "No doses scheduled for today.",
-      es: "No hay tomas previstas para hoy.",
-      ar: "لا توجد جرعات مقررة اليوم."
-    }[lang];
-  }
-
+  if (total === 0) return ({fr:"Aucune prise prévue pour aujourd’hui.",en:"No doses scheduled for today.",es:"No hay tomas previstas para hoy.",ar:"لا توجد جرعات مقررة اليوم."})[lang];
   if (pending === 0) {
-    if (skipped > 0) {
-      return {
-        fr: `${done} prise(s) effectuée(s), ${skipped} ignorée(s) aujourd’hui.`,
-        en: `${done} taken, ${skipped} skipped today.`,
-        es: `${done} tomada(s), ${skipped} omitida(s) hoy.`,
-        ar: `تم أخذ ${done} وتجاوز ${skipped} اليوم.`
-      }[lang];
-    }
-
-    return {
-      fr: "Toutes les prises du jour sont enregistrées.",
-      en: "All today's doses are recorded.",
-      es: "Todas las tomas de hoy están registradas.",
-      ar: "تم تسجيل جميع جرعات اليوم."
-    }[lang];
+    if (skipped > 0) return ({fr:`${done} prise(s) effectuée(s), ${skipped} ignorée(s) aujourd’hui.`,en:`${done} taken, ${skipped} skipped today.`,es:`${done} tomada(s), ${skipped} omitida(s) hoy.`,ar:`تم أخذ ${done} وتجاوز ${skipped} اليوم.`})[lang];
+    return ({fr:"Toutes les prises du jour sont enregistrées.",en:"All today's doses are recorded.",es:"Todas las tomas de hoy están registradas.",ar:"تم تسجيل جميع جرعات اليوم."})[lang];
   }
-
-  return {
-    fr: `Il vous reste ${pending} prise${pending > 1 ? "s" : ""} aujourd’hui.`,
-    en: `You have ${pending} dose${pending > 1 ? "s" : ""} left today.`,
-    es: `Te quedan ${pending} toma${pending > 1 ? "s" : ""} hoy.`,
-    ar: `تبقّت لك ${pending} جرعة اليوم.`
-  }[lang];
+  return ({fr:`Il vous reste ${pending} prise${pending > 1 ? "s" : ""} aujourd’hui.`,en:`You have ${pending} dose${pending > 1 ? "s" : ""} left today.`,es:`Te quedan ${pending} toma${pending > 1 ? "s" : ""} hoy.`,ar:`تبقّت لك ${pending} جرعة اليوم.`})[lang];
 }
 
 function renderDashboard() {
@@ -351,6 +322,7 @@ function renderDashboard() {
   </div>`).join("") : `<div class="timeline-empty">Aucun rappel à afficher. Votre journée est libre.</div>`;
   renderLowStock();
   renderAdherence();
+  renderSeniorHome();
 }
 function dayISOOffset(offset) { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+offset); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
 function scheduledDoseCount(day, profileId = null) { return data.medicines.filter(m => medicineIsActive(m,day) && (!profileId || m.profileId === profileId)).reduce((sum,m)=>sum+medicineTimes(m).length,0); }
@@ -510,7 +482,7 @@ function generateDoctorSummary() {
 }
 
 function renderAll() {
-  renderProfiles(); renderMedicines(); renderAppointments(); renderCycle(); renderDashboard(); renderSmartAlerts(); renderMore(); renderDocuments(); renderVaccinations(); renderMeasures(); if (document.getElementById("healthProfile")) renderHealthCard(); setDefaults(); applyLanguage();
+  renderProfiles(); renderMedicines(); renderAppointments(); renderCycle(); renderDashboard(); renderSmartAlerts(); renderMore(); renderDocuments(); renderVaccinations(); renderMeasures(); if (document.getElementById("healthProfile")) renderHealthCard(); setDefaults(); applyAccessibilitySettings(); applyLanguage();
 }
 
 // Forms
@@ -623,6 +595,43 @@ document.getElementById("measureFilter").addEventListener("change",renderMeasure
 document.getElementById("measureForm").addEventListener("submit",e=>{e.preventDefault();const type=document.getElementById("measureType").value;const value=document.getElementById("measureValue").value.trim();if(type==="bloodPressure"&&!/^\d{2,3}\s*\/\s*\d{2,3}$/.test(value)){toast("Pour la tension, utilisez le format 120/80.");return;}if(type!=="bloodPressure"&&!Number.isFinite(Number(value.replace(",",".")))){toast("Saisissez une valeur numérique valide.");return;}data.measures.push({id:uid(),profileId:document.getElementById("measureProfile").value,type,value,dateTime:document.getElementById("measureDateTime").value,notes:document.getElementById("measureNotes").value.trim()});e.target.reset();updateMeasureFields();setDefaults();saveData();toast("Mesure enregistrée.");});
 
 
+// v0.6 — accessibility and senior mode
+function applyAccessibilitySettings(){
+  const senior=!!data.settings.seniorMode;
+  const size=data.settings.textSize || "standard";
+  document.body.classList.toggle("senior-mode",senior);
+  document.documentElement.dataset.textSize=size;
+  const toggle=document.getElementById("seniorModeToggle"); if(toggle) toggle.checked=senior;
+  const select=document.getElementById("textSizeSelect"); if(select) select.value=size;
+}
+function seniorStrings(){
+  return {
+    fr:{eyebrow:"Mode simplifié",title:"Prochaine action",free:"Rien à faire pour le moment.",taken:"Pris",snooze:"Reporter 10 min",call:"Appeler un proche",appointment:"Voir le rendez-vous"},
+    en:{eyebrow:"Simple mode",title:"Next action",free:"Nothing to do right now.",taken:"Taken",snooze:"Snooze 10 min",call:"Call a relative",appointment:"View appointment"},
+    es:{eyebrow:"Modo simple",title:"Próxima acción",free:"Nada que hacer por ahora.",taken:"Tomado",snooze:"Posponer 10 min",call:"Llamar a un familiar",appointment:"Ver cita"},
+    ar:{eyebrow:"الوضع المبسط",title:"الإجراء التالي",free:"لا شيء مطلوب الآن.",taken:"تم الأخذ",snooze:"تأجيل 10 دقائق",call:"اتصال بقريب",appointment:"عرض الموعد"}
+  }[currentLanguage()];
+}
+function renderSeniorHome(){
+  const panel=document.getElementById("seniorHomePanel"); if(!panel) return;
+  panel.classList.toggle("hidden",!data.settings.seniorMode);
+  if(!data.settings.seniorMode) return;
+  const s=seniorStrings();
+  document.getElementById("seniorEyebrow").textContent=s.eyebrow;
+  document.getElementById("seniorTitle").textContent=s.title;
+  const item=getUpcoming()[0]; const content=document.getElementById("seniorNextContent");
+  if(!item){content.innerHTML=`<div class="senior-free">✓ ${escapeHtml(s.free)}</div>`;return;}
+  const profile=data.profiles.find(p=>p.name===item.profile);
+  const phone=profile?.emergencyPhone || data.profiles.find(p=>p.emergencyPhone)?.emergencyPhone || "";
+  if(item.type==="medicine"){
+    const dose=getTodayDoses().find(d=>`${d.med.name} — ${d.med.dose}`===item.title && d.time===item.when);
+    content.innerHTML=`<div class="senior-next-card"><span class="senior-next-icon">💊</span><div><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.profile)} · ${escapeHtml(item.when)}</small></div></div><div class="senior-actions"><button class="primary senior-action" ${dose?`onclick="markTaken('${dose.med.id}','${dose.time}')"`:"disabled"}>✓ ${escapeHtml(s.taken)}</button><button class="secondary senior-action" ${dose?`onclick="snoozeMedicine('${dose.med.id}')"`:"disabled"}>⏰ ${escapeHtml(s.snooze)}</button>${phone?`<a class="secondary senior-action call-action" href="tel:${escapeHtml(phone)}">☎ ${escapeHtml(s.call)}</a>`:""}</div>`;
+  }else{
+    content.innerHTML=`<div class="senior-next-card"><span class="senior-next-icon">◫</span><div><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.profile)} · ${escapeHtml(item.when)}</small></div></div><div class="senior-actions"><button class="primary senior-action" data-go-senior="appointments">${escapeHtml(s.appointment)}</button>${phone?`<a class="secondary senior-action call-action" href="tel:${escapeHtml(phone)}">☎ ${escapeHtml(s.call)}</a>`:""}</div>`;
+    content.querySelector('[data-go-senior]')?.addEventListener('click',()=>goTo('appointments'));
+  }
+}
+
 // v0.5 — search, filters and language
 const globalSearchInput=document.getElementById("globalSearch"); if(globalSearchInput) globalSearchInput.addEventListener("input",e=>searchGlobal(e.target.value));
 ["historyProfileFilter","historyStatusFilter","historyPeriodFilter"].forEach(id=>document.getElementById(id)?.addEventListener("change",renderHistory));
@@ -631,6 +640,8 @@ function changeLanguage(lang){
   data.settings.language=lang; saveData(false); location.reload();
 }
 const languageSelect=document.getElementById("languageSelect"); if(languageSelect){languageSelect.value=currentLanguage();languageSelect.addEventListener("change",e=>changeLanguage(e.target.value));}
+const seniorModeToggle=document.getElementById("seniorModeToggle"); if(seniorModeToggle) seniorModeToggle.addEventListener("change",e=>{data.settings.seniorMode=e.target.checked;saveData(false);applyAccessibilitySettings();renderSeniorHome();toast(e.target.checked?"Mode senior activé.":"Mode senior désactivé.");});
+const textSizeSelect=document.getElementById("textSizeSelect"); if(textSizeSelect) textSizeSelect.addEventListener("change",e=>{data.settings.textSize=e.target.value;saveData(false);applyAccessibilitySettings();});
 const headerLanguageBtn=document.getElementById("headerLanguageBtn");
 const headerLanguageMenu=document.getElementById("headerLanguageMenu");
 if(headerLanguageBtn&&headerLanguageMenu){

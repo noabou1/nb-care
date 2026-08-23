@@ -78,6 +78,11 @@
         </div>
       </div>
 
+      <section id="seniorHomePanel" class="panel senior-home-panel hidden">
+        <div class="panel-title"><div><span id="seniorEyebrow" class="eyebrow gold">Mode simplifié</span><h3 id="seniorTitle">Prochaine action</h3></div><span class="senior-badge">A+</span></div>
+        <div id="seniorNextContent"></div>
+      </section>
+
       <section class="panel global-search-panel">
         <label class="search-label" for="globalSearch">Recherche globale</label>
         <div class="search-box"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" placeholder="Médicament, profil, rendez-vous, document…" autocomplete="off" /></div>
@@ -405,6 +410,9 @@
       <div class="section-head"><button class="back-btn" data-go="more" aria-label="Retour">‹</button><div><span class="eyebrow gold">Préférences</span><h2>Réglages</h2></div></div>
       <div class="panel settings-list">
         <div class="settings-row"><div><strong>Langue</strong><p>Choisir la langue d’affichage de NB Care.</p></div><select id="languageSelect" class="settings-select"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option><option value="es">Español</option></select></div>
+        <div class="settings-row settings-heading"><div><strong>Accessibilité</strong><p>Adapter NB Care à votre confort de lecture.</p></div></div>
+        <div class="settings-row"><div><strong>Mode senior</strong><p>Simplifie l’accueil et agrandit les actions essentielles.</p></div><label class="switch"><input id="seniorModeToggle" type="checkbox" /><span></span></label></div>
+        <div class="settings-row"><div><strong>Taille du texte</strong><p>Choisissez le niveau de lisibilité souhaité.</p></div><select id="textSizeSelect" class="settings-select"><option value="standard">Standard</option><option value="large">Grande</option><option value="xlarge">Très grande</option></select></div>
         <div class="settings-row"><div><strong>Notifications</strong><p>Autoriser les rappels lorsque l’application est ouverte.</p></div><button id="settingsNotifyBtn" class="secondary compact-btn">Activer</button></div>
         <div class="settings-row"><div><strong>Mode discret</strong><p>Masquer l’accès au suivi du cycle dans le menu Plus.</p></div><label class="switch"><input id="discreetToggle" type="checkbox" /><span></span></label></div>
         <div class="settings-row"><div><strong>Nouvel écran d’accueil</strong><p>Réafficher la présentation de NB Care.</p></div><button id="showOnboardingBtn" class="secondary compact-btn">Afficher</button></div>
