@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f665f" />
-  <meta name="description" content="NB Care — Votre assistant santé familial : médicaments, rendez-vous et suivi de vos proches." />
+  <meta name="description" content="NB Care — Assistant santé familial multilingue : médicaments, rendez-vous, documents, vaccinations et suivi." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -64,6 +64,12 @@
         </div>
       </div>
 
+      <section class="panel global-search-panel">
+        <label class="search-label" for="globalSearch">Recherche globale</label>
+        <div class="search-box"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" placeholder="Médicament, profil, rendez-vous, document…" autocomplete="off" /></div>
+        <div id="globalSearchResults" class="search-results hidden"></div>
+      </section>
+
       <div class="stats-grid">
         <button class="stat-card" data-go="medicines">
           <span class="stat-icon">💊</span>
@@ -81,6 +87,11 @@
           <strong id="profileCount">1</strong>
         </button>
       </div>
+
+      <section id="smartAlertsPanel" class="panel smart-alerts-panel">
+        <div class="panel-title"><div><span class="eyebrow">Assistant</span><h3>À surveiller</h3></div><span id="smartAlertCount" class="count-chip">0</span></div>
+        <div id="smartAlertsList" class="smart-alert-list"></div>
+      </section>
 
       <section class="panel reminders-panel">
         <div class="panel-title">
@@ -253,7 +264,7 @@
         <button class="menu-card" data-go="doctor"><span class="menu-icon sand">↗</span><span><strong>Résumé pour mon médecin</strong><small>Un récapitulatif lisible de vos traitements</small></span><b>›</b></button>
         <button class="menu-card" data-go="settings"><span class="menu-icon gray">⚙</span><span><strong>Réglages & confidentialité</strong><small>Rappels, mode discret et sauvegarde</small></span><b>›</b></button>
       </div>
-      <div class="about-card"><span class="brand-mark small">✦</span><div><strong>NB Care v0.4</strong><p>Prototype PWA — vos données sont conservées localement sur cet appareil.</p></div></div>
+      <div class="about-card"><span class="brand-mark small">✦</span><div><strong>NB Care v0.5</strong><p>Assistant santé familial multilingue — vos données sont conservées localement sur cet appareil.</p></div></div>
     </section>
 
 
@@ -351,7 +362,12 @@
 
     <section id="history" class="view subview">
       <div class="section-head"><button class="back-btn" data-go="more" aria-label="Retour">‹</button><div><span class="eyebrow gold">Suivi</span><h2>Historique</h2></div></div>
-      <div class="panel history-summary"><strong id="historyTotal">0</strong><span>prise(s) enregistrée(s) sur les 30 derniers jours</span></div>
+      <div class="panel history-filter-panel">
+        <label>Profil<select id="historyProfileFilter"><option value="all">Toute la famille</option></select></label>
+        <label>Statut<select id="historyStatusFilter"><option value="all">Tous</option><option value="taken">Prises</option><option value="skipped">Ignorées</option></select></label>
+        <label>Période<select id="historyPeriodFilter"><option value="7">7 jours</option><option value="30" selected>30 jours</option><option value="90">90 jours</option><option value="365">1 an</option></select></label>
+      </div>
+      <div class="panel history-summary"><strong id="historyTotal">0</strong><span>événement(s) correspondant aux filtres</span></div>
       <div id="historyList" class="card-list"></div>
     </section>
 
@@ -374,6 +390,7 @@
     <section id="settings" class="view subview">
       <div class="section-head"><button class="back-btn" data-go="more" aria-label="Retour">‹</button><div><span class="eyebrow gold">Préférences</span><h2>Réglages</h2></div></div>
       <div class="panel settings-list">
+        <div class="settings-row"><div><strong>Langue</strong><p>Choisir la langue d’affichage de NB Care.</p></div><select id="languageSelect" class="settings-select"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option><option value="es">Español</option></select></div>
         <div class="settings-row"><div><strong>Notifications</strong><p>Autoriser les rappels lorsque l’application est ouverte.</p></div><button id="settingsNotifyBtn" class="secondary compact-btn">Activer</button></div>
         <div class="settings-row"><div><strong>Mode discret</strong><p>Masquer l’accès au suivi du cycle dans le menu Plus.</p></div><label class="switch"><input id="discreetToggle" type="checkbox" /><span></span></label></div>
         <div class="settings-row"><div><strong>Nouvel écran d’accueil</strong><p>Réafficher la présentation de NB Care.</p></div><button id="showOnboardingBtn" class="secondary compact-btn">Afficher</button></div>

@@ -1,4 +1,4 @@
-const CACHE = "nb-care-v4";
+const CACHE = "nb-care-v5";
 const ASSETS = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", event => {
   self.skipWaiting();
