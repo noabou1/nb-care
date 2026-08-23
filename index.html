@@ -2,203 +2,311 @@
 <html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f766e" />
-  <meta name="description" content="NB Care - Assistant personnel de santé et de rappels." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f665f" />
+  <meta name="description" content="NB Care — Votre assistant santé familial : médicaments, rendez-vous et suivi de vos proches." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <title>NB Care</title>
 </head>
 <body>
-  <header class="app-header">
-    <div>
-      <h1>NB Care</h1>
-      <p>Votre santé, au bon moment.</p>
+  <div id="onboarding" class="onboarding hidden" aria-hidden="true">
+    <div class="onboarding-card">
+      <div class="brand-mark" aria-hidden="true">✦</div>
+      <div class="onboarding-art" aria-hidden="true">
+        <div class="heart-shape">♡</div>
+        <div class="art-pill">●</div>
+        <div class="art-calendar">✓</div>
+      </div>
+      <span class="eyebrow gold">Bienvenue</span>
+      <h1>Votre santé, sans jamais rien oublier.</h1>
+      <p>NB Care regroupe vos médicaments, vos rendez-vous et le suivi de toute la famille, au même endroit.</p>
+      <label class="onboarding-name">Votre prénom
+        <input id="onboardingName" placeholder="Ex. Sara" autocomplete="given-name" />
+      </label>
+      <button id="finishOnboarding" class="primary full">Commencer</button>
+      <p class="privacy-note">Vos informations restent enregistrées sur cet appareil dans cette version.</p>
     </div>
-    <button id="notifyBtn" class="secondary">Activer les notifications</button>
+  </div>
+
+  <header class="app-header">
+    <button class="brand" data-go="home" aria-label="Retour à l'accueil">
+      <span class="brand-mark small" aria-hidden="true">✦</span>
+      <span><strong>NB Care</strong><small>Votre santé, au bon moment.</small></span>
+    </button>
+    <button id="notifyBtn" class="icon-button" title="Activer les rappels" aria-label="Activer les rappels">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+      <span class="notification-dot"></span>
+    </button>
   </header>
 
   <main>
     <section id="home" class="view active">
       <div class="hero-card">
-        <div>
-          <span class="eyebrow">Aujourd’hui</span>
+        <div class="hero-copy">
+          <span class="eyebrow light">Aujourd’hui</span>
           <h2 id="todayLabel"></h2>
-          <p id="summaryText">Aucun rappel prévu pour aujourd’hui.</p>
+          <p id="summaryText">Aucune prise prévue pour aujourd’hui.</p>
         </div>
-        <div class="hero-badge">❤</div>
+        <div class="progress-ring" aria-label="Progression des prises du jour">
+          <svg viewBox="0 0 100 100" role="img">
+            <circle class="ring-track" cx="50" cy="50" r="40"></circle>
+            <circle class="ring-value" id="ringValue" cx="50" cy="50" r="40"></circle>
+          </svg>
+          <span id="ringLabel">0/0</span>
+        </div>
       </div>
 
-      <div class="grid">
-        <article class="stat-card">
-          <span>Médicaments actifs</span>
+      <div class="stats-grid">
+        <button class="stat-card" data-go="medicines">
+          <span class="stat-icon">💊</span>
+          <small>Médicaments actifs</small>
           <strong id="medCount">0</strong>
-        </article>
-        <article class="stat-card">
-          <span>Rendez-vous à venir</span>
+        </button>
+        <button class="stat-card" data-go="appointments">
+          <span class="stat-icon">◫</span>
+          <small>Rendez-vous à venir</small>
           <strong id="apptCount">0</strong>
-        </article>
-        <article class="stat-card">
-          <span>Profils familiaux</span>
+        </button>
+        <button class="stat-card" data-go="family">
+          <span class="stat-icon">♙</span>
+          <small>Profils familiaux</small>
           <strong id="profileCount">1</strong>
-        </article>
+        </button>
       </div>
 
-      <section class="panel">
+      <section class="panel reminders-panel">
         <div class="panel-title">
-          <h3>Prochains rappels</h3>
-          <button class="link-btn" data-go="medicines">Ajouter</button>
+          <div>
+            <span class="eyebrow">Votre journée</span>
+            <h3>Prochains rappels</h3>
+          </div>
+          <button class="link-btn" data-go="medicines">+ Ajouter</button>
         </div>
-        <div id="upcomingList" class="list empty">Aucun rappel enregistré.</div>
+        <div id="upcomingList" class="timeline"></div>
+      </section>
+
+      <section id="lowStockPanel" class="panel warning-panel hidden">
+        <div class="panel-title compact"><h3>Stock à surveiller</h3></div>
+        <div id="lowStockList"></div>
       </section>
     </section>
 
     <section id="medicines" class="view">
       <div class="section-head">
-        <div>
-          <span class="eyebrow">Traitements</span>
-          <h2>Médicaments</h2>
-        </div>
+        <button class="back-btn" data-go="home" aria-label="Retour">‹</button>
+        <div><span class="eyebrow gold">Traitements</span><h2>Médicaments</h2></div>
       </div>
 
-      <form id="medicineForm" class="panel form-grid">
-        <label>Profil
-          <select id="medProfile"></select>
-        </label>
-        <label>Nom du médicament
-          <input id="medName" required placeholder="Ex. Amoxicilline" />
-        </label>
-        <label>Dose
-          <input id="medDose" required placeholder="Ex. 1 comprimé" />
-        </label>
-        <label>Heure
-          <input id="medTime" type="time" required />
-        </label>
-        <label>Date de début
-          <input id="medStart" type="date" required />
-        </label>
-        <label>Nombre de jours
-          <input id="medDays" type="number" min="1" value="7" required />
-        </label>
-        <label>Stock initial
-          <input id="medStock" type="number" min="0" value="0" />
-        </label>
-        <label class="full">Instructions
-          <textarea id="medNotes" placeholder="Après le repas, avec de l’eau…"></textarea>
-        </label>
-        <button class="primary full" type="submit">Enregistrer le médicament</button>
-      </form>
+      <details class="panel form-panel" open>
+        <summary><span>Ajouter un médicament</span><small>Créer un rappel de prise</small></summary>
+        <form id="medicineForm" class="form-grid details-form">
+          <label>Profil
+            <select id="medProfile"></select>
+          </label>
+          <label>Nom du médicament
+            <input id="medName" required placeholder="Ex. Amoxicilline" autocomplete="off" />
+          </label>
+          <label>Dose
+            <input id="medDose" required placeholder="Ex. 1 comprimé" autocomplete="off" />
+          </label>
+          <label>Fréquence
+            <select id="medFrequency">
+              <option value="1">1 fois par jour</option>
+              <option value="2">2 fois par jour</option>
+              <option value="3">3 fois par jour</option>
+            </select>
+          </label>
+          <label id="timeLabel1">Heure 1
+            <input id="medTime1" type="time" required />
+          </label>
+          <label id="timeLabel2" class="frequency-time hidden">Heure 2
+            <input id="medTime2" type="time" />
+          </label>
+          <label id="timeLabel3" class="frequency-time hidden">Heure 3
+            <input id="medTime3" type="time" />
+          </label>
+          <label>Date de début
+            <input id="medStart" type="date" required />
+          </label>
+          <label>Nombre de jours
+            <input id="medDays" type="number" min="1" value="7" required inputmode="numeric" />
+          </label>
+          <label>Stock initial
+            <input id="medStock" type="number" min="0" value="0" inputmode="numeric" />
+          </label>
+          <label>Seuil d’alerte stock
+            <input id="medStockThreshold" type="number" min="0" value="3" inputmode="numeric" />
+          </label>
+          <label class="full">Instructions
+            <textarea id="medNotes" placeholder="Après le repas, avec de l’eau…"></textarea>
+          </label>
+          <button class="primary full" type="submit">Enregistrer et être rappelé</button>
+        </form>
+      </details>
 
-      <div id="medicineList" class="list"></div>
+      <div class="list-heading"><h3>Traitements actifs</h3><span id="medicineActiveCount" class="count-chip">0</span></div>
+      <div id="medicineList" class="card-list"></div>
     </section>
 
     <section id="appointments" class="view">
       <div class="section-head">
-        <div>
-          <span class="eyebrow">Calendrier médical</span>
-          <h2>Rendez-vous</h2>
-        </div>
+        <button class="back-btn" data-go="home" aria-label="Retour">‹</button>
+        <div><span class="eyebrow gold">Calendrier médical</span><h2>Rendez-vous</h2></div>
       </div>
 
-      <form id="appointmentForm" class="panel form-grid">
-        <label>Profil
-          <select id="apptProfile"></select>
-        </label>
-        <label>Spécialité ou médecin
-          <input id="apptDoctor" required placeholder="Ex. Cardiologue" />
-        </label>
-        <label>Date
-          <input id="apptDate" type="date" required />
-        </label>
-        <label>Heure
-          <input id="apptTime" type="time" required />
-        </label>
-        <label class="full">Lieu
-          <input id="apptPlace" placeholder="Cabinet, clinique ou adresse" />
-        </label>
-        <label class="full">Notes
-          <textarea id="apptNotes" placeholder="Documents à apporter…"></textarea>
-        </label>
-        <button class="primary full" type="submit">Ajouter le rendez-vous</button>
-      </form>
+      <details class="panel form-panel" open>
+        <summary><span>Ajouter un rendez-vous</span><small>Ne manquez plus un contrôle</small></summary>
+        <form id="appointmentForm" class="form-grid details-form">
+          <label>Profil
+            <select id="apptProfile"></select>
+          </label>
+          <label>Spécialité ou médecin
+            <input id="apptDoctor" required placeholder="Ex. Cardiologue" />
+          </label>
+          <label>Date
+            <input id="apptDate" type="date" required />
+          </label>
+          <label>Heure
+            <input id="apptTime" type="time" required />
+          </label>
+          <label class="full">Lieu
+            <input id="apptPlace" placeholder="Cabinet, clinique ou adresse" />
+          </label>
+          <label class="full">Notes
+            <textarea id="apptNotes" placeholder="Documents à apporter…"></textarea>
+          </label>
+          <button class="primary full" type="submit">Ajouter à mon calendrier santé</button>
+        </form>
+      </details>
 
-      <div id="appointmentList" class="list"></div>
+      <div class="list-heading"><h3>Prochains rendez-vous</h3></div>
+      <div id="appointmentList" class="card-list"></div>
     </section>
 
     <section id="family" class="view">
       <div class="section-head">
-        <div>
-          <span class="eyebrow">Suivi familial</span>
-          <h2>Profils</h2>
-        </div>
+        <button class="back-btn" data-go="home" aria-label="Retour">‹</button>
+        <div><span class="eyebrow gold">Suivi familial</span><h2>Profils</h2></div>
       </div>
 
-      <form id="profileForm" class="panel form-grid">
-        <label>Nom
-          <input id="profileName" required placeholder="Ex. Sara" />
-        </label>
-        <label>Relation
-          <select id="profileRelation">
-            <option>Moi</option>
-            <option>Conjoint(e)</option>
-            <option>Enfant</option>
-            <option>Parent</option>
-            <option>Autre</option>
-          </select>
-        </label>
-        <label>Date de naissance
-          <input id="profileBirth" type="date" />
-        </label>
-        <label>Groupe sanguin
-          <select id="profileBlood">
-            <option value="">Non renseigné</option>
-            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
-            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
-          </select>
-        </label>
-        <button class="primary full" type="submit">Ajouter un profil</button>
-      </form>
-
-      <div id="profileList" class="list"></div>
+      <details class="panel form-panel">
+        <summary><span>Ajouter un profil</span><small>Enfant, conjoint, parent…</small></summary>
+        <form id="profileForm" class="form-grid details-form">
+          <label>Nom
+            <input id="profileName" required placeholder="Ex. Sara" />
+          </label>
+          <label>Relation
+            <select id="profileRelation">
+              <option>Moi</option><option>Conjoint(e)</option><option>Enfant</option><option>Parent</option><option>Autre</option>
+            </select>
+          </label>
+          <label>Date de naissance
+            <input id="profileBirth" type="date" />
+          </label>
+          <label>Groupe sanguin
+            <select id="profileBlood">
+              <option value="">Non renseigné</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+          </label>
+          <button class="primary full" type="submit">Ajouter le profil</button>
+        </form>
+      </details>
+      <div id="profileList" class="profile-grid"></div>
     </section>
 
-    <section id="cycle" class="view">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">Espace privé</span>
-          <h2>Suivi du cycle</h2>
-        </div>
+    <section id="more" class="view">
+      <div class="section-head simple"><div><span class="eyebrow gold">Votre espace</span><h2>Plus</h2></div></div>
+      <div class="menu-list">
+        <button id="cycleMenuItem" class="menu-card" data-go="cycle"><span class="menu-icon blush">◉</span><span><strong>Suivi du cycle</strong><small>Espace privé et estimations indicatives</small></span><b>›</b></button>
+        <button class="menu-card" data-go="history"><span class="menu-icon mint">✓</span><span><strong>Historique des prises</strong><small>Retrouvez les prises enregistrées</small></span><b>›</b></button>
+        <button class="menu-card" data-go="doctor"><span class="menu-icon sand">↗</span><span><strong>Résumé pour mon médecin</strong><small>Un récapitulatif lisible de vos traitements</small></span><b>›</b></button>
+        <button class="menu-card" data-go="settings"><span class="menu-icon gray">⚙</span><span><strong>Réglages & confidentialité</strong><small>Rappels, mode discret et sauvegarde</small></span><b>›</b></button>
       </div>
+      <div class="about-card"><span class="brand-mark small">✦</span><div><strong>NB Care v0.2</strong><p>Prototype PWA — vos données sont conservées localement sur cet appareil.</p></div></div>
+    </section>
 
+    <section id="cycle" class="view subview">
+      <div class="section-head">
+        <button class="back-btn" data-go="more" aria-label="Retour">‹</button>
+        <div><span class="eyebrow gold">Espace privé</span><h2>Suivi du cycle</h2></div>
+        <span class="privacy-chip">🔒 Privé</span>
+      </div>
       <form id="cycleForm" class="panel form-grid">
         <label>Premier jour des dernières règles
           <input id="cycleStart" type="date" required />
         </label>
         <label>Durée moyenne du cycle
-          <input id="cycleLength" type="number" min="20" max="45" value="28" required />
+          <div class="unit-input"><input id="cycleLength" type="number" min="20" max="45" value="28" required /><span>jours</span></div>
         </label>
         <label>Durée moyenne des règles
-          <input id="periodLength" type="number" min="1" max="10" value="5" required />
+          <div class="unit-input"><input id="periodLength" type="number" min="1" max="10" value="5" required /><span>jours</span></div>
         </label>
         <label class="full">Notes
           <textarea id="cycleNotes" placeholder="Douleurs, humeur, symptômes…"></textarea>
         </label>
         <button class="primary full" type="submit">Calculer et enregistrer</button>
       </form>
+      <div id="cycleResult" class="panel result-card hidden"></div>
+      <p class="medical-disclaimer">ⓘ Les estimations sont indicatives et ne remplacent pas un avis médical.</p>
+    </section>
 
-      <div id="cycleResult" class="panel hidden"></div>
+    <section id="history" class="view subview">
+      <div class="section-head"><button class="back-btn" data-go="more" aria-label="Retour">‹</button><div><span class="eyebrow gold">Suivi</span><h2>Historique</h2></div></div>
+      <div class="panel history-summary"><strong id="historyTotal">0</strong><span>prise(s) enregistrée(s) sur les 30 derniers jours</span></div>
+      <div id="historyList" class="card-list"></div>
+    </section>
+
+    <section id="doctor" class="view subview">
+      <div class="section-head"><button class="back-btn" data-go="more" aria-label="Retour">‹</button><div><span class="eyebrow gold">Partage</span><h2>Résumé médecin</h2></div></div>
+      <div class="panel doctor-panel">
+        <p>Générez un résumé simple de vos profils, traitements en cours et prochains rendez-vous. Vérifiez toujours les informations avant de les partager.</p>
+        <label>Profil à résumer
+          <select id="doctorProfile"></select>
+        </label>
+        <button id="generateSummaryBtn" class="primary full">Générer le résumé</button>
+      </div>
+      <div id="doctorSummary" class="panel summary-paper hidden"></div>
+      <div id="summaryActions" class="action-row hidden">
+        <button id="copySummaryBtn" class="secondary">Copier</button>
+        <button id="printSummaryBtn" class="secondary">Imprimer / PDF</button>
+      </div>
+    </section>
+
+    <section id="settings" class="view subview">
+      <div class="section-head"><button class="back-btn" data-go="more" aria-label="Retour">‹</button><div><span class="eyebrow gold">Préférences</span><h2>Réglages</h2></div></div>
+      <div class="panel settings-list">
+        <div class="settings-row"><div><strong>Notifications</strong><p>Autoriser les rappels lorsque l’application est ouverte.</p></div><button id="settingsNotifyBtn" class="secondary compact-btn">Activer</button></div>
+        <div class="settings-row"><div><strong>Mode discret</strong><p>Masquer l’accès au suivi du cycle dans le menu Plus.</p></div><label class="switch"><input id="discreetToggle" type="checkbox" /><span></span></label></div>
+        <div class="settings-row"><div><strong>Nouvel écran d’accueil</strong><p>Réafficher la présentation de NB Care.</p></div><button id="showOnboardingBtn" class="secondary compact-btn">Afficher</button></div>
+      </div>
+      <div class="panel settings-list">
+        <div class="settings-row"><div><strong>Sauvegarder mes données</strong><p>Télécharger une copie JSON sur votre appareil.</p></div><button id="exportDataBtn" class="secondary compact-btn">Exporter</button></div>
+        <div class="settings-row import-row"><div><strong>Restaurer une sauvegarde</strong><p>Importer une sauvegarde NB Care précédemment exportée.</p></div><label class="secondary compact-btn file-label">Importer<input id="importDataInput" type="file" accept="application/json,.json" /></label></div>
+      </div>
+      <div class="panel danger-zone">
+        <strong>Réinitialiser NB Care</strong><p>Efface toutes les données enregistrées sur cet appareil.</p><button id="resetDataBtn" class="danger-button">Effacer toutes mes données</button>
+      </div>
     </section>
   </main>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-target="home">⌂<span>Accueil</span></button>
-    <button class="nav-btn" data-target="medicines">✚<span>Médicaments</span></button>
-    <button class="nav-btn" data-target="appointments">◷<span>Rendez-vous</span></button>
-    <button class="nav-btn" data-target="family">♙<span>Famille</span></button>
-    <button class="nav-btn" data-target="cycle">◌<span>Cycle</span></button>
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <button class="nav-btn active" data-target="home"><span class="nav-icon">⌂</span><span>Accueil</span></button>
+    <button class="nav-btn" data-target="medicines"><span class="nav-icon">◒</span><span>Médicaments</span></button>
+    <button class="nav-btn" data-target="appointments"><span class="nav-icon">◫</span><span>Rendez-vous</span></button>
+    <button class="nav-btn" data-target="family"><span class="nav-icon">♙</span><span>Famille</span></button>
+    <button class="nav-btn" data-target="more"><span class="nav-icon">•••</span><span>Plus</span></button>
   </nav>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
 </html>
