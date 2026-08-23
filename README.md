@@ -1,4 +1,4 @@
-# NB Care v0.5 — PWA
+# NB Care v0.5.1 — PWA
 
 NB Care est un prototype PWA d’assistant santé familial. Cette version sert à valider l’interface, les usages et les fonctions avant une future version mobile native/Flutter.
 
@@ -39,7 +39,7 @@ Puis ouvrir `http://localhost:8000`.
 Cette version stocke les données dans `localStorage`. C’est adapté au prototype mais pas à une version finale manipulant durablement des données de santé. Une version de production devra prévoir un stockage local chiffré, une authentification/verrouillage et une politique de confidentialité adaptée.
 
 ## Limite importante des notifications
-Une PWA web ne garantit pas les rappels locaux programmés lorsque l’application est totalement fermée. NB Care v0.5 permet de valider l’expérience. Pour la version 1.0, une application Flutter avec notifications locales natives est recommandée.
+Une PWA web ne garantit pas les rappels locaux programmés lorsque l’application est totalement fermée. NB Care v0.5.1 permet de valider l’expérience. Pour la version 1.0, une application Flutter avec notifications locales natives est recommandée.
 
 
 ## Nouveautés v0.4
@@ -52,7 +52,7 @@ Une PWA web ne garantit pas les rappels locaux programmés lorsque l’applicati
 > La sauvegarde JSON n'inclut pas les fichiers médicaux eux-mêmes dans cette version.
 
 
-## Nouveautés v0.5
+## Nouveautés v0.5.1
 
 - Interface multilingue : français, anglais, arabe et espagnol
 - Mise en page RTL automatique pour l’arabe
@@ -60,4 +60,11 @@ Une PWA web ne garantit pas les rappels locaux programmés lorsque l’applicati
 - Tableau de bord intelligent : stock faible, prochain rendez-vous, rappels vaccinaux et dernière mesure
 - Recherche globale dans profils, médicaments, rendez-vous, documents et vaccinations
 - Historique filtrable par profil, statut et période
-- Migration automatique des données v0.4 vers v0.5
+- Migration automatique des données v0.4 vers v0.5.1
+
+
+## v0.5.1
+- Sélecteur de langue directement dans l’en-tête, à côté des notifications.
+- Changement FR / EN / AR / ES depuis n’importe quel écran.
+- Le choix est mémorisé et appliqué à toute l’interface après rechargement automatique.
+- Arabe : activation automatique du mode RTL.

@@ -41,10 +41,24 @@
       <span class="brand-mark small" aria-hidden="true">✦</span>
       <span><strong>NB Care</strong><small>Votre santé, au bon moment.</small></span>
     </button>
-    <button id="notifyBtn" class="icon-button" title="Activer les rappels" aria-label="Activer les rappels">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
-      <span class="notification-dot"></span>
-    </button>
+    <div class="header-actions">
+      <div class="language-switcher">
+        <button id="headerLanguageBtn" class="icon-button language-button" type="button" title="Changer de langue" aria-label="Changer de langue" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg>
+          <span id="headerLanguageCode" class="language-code">FR</span>
+        </button>
+        <div id="headerLanguageMenu" class="language-menu hidden" role="menu" aria-label="Choisir la langue">
+          <button type="button" data-language="fr" role="menuitem"><span>FR</span><strong>Français</strong></button>
+          <button type="button" data-language="en" role="menuitem"><span>EN</span><strong>English</strong></button>
+          <button type="button" data-language="ar" role="menuitem"><span>AR</span><strong>العربية</strong></button>
+          <button type="button" data-language="es" role="menuitem"><span>ES</span><strong>Español</strong></button>
+        </div>
+      </div>
+      <button id="notifyBtn" class="icon-button" title="Activer les rappels" aria-label="Activer les rappels">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+        <span class="notification-dot"></span>
+      </button>
+    </div>
   </header>
 
   <main>

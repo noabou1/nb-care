@@ -92,7 +92,7 @@ const UI_TRANSLATIONS = {
     "Historique":"History", "Toute la famille":"Whole family", "Statut":"Status", "Tous":"All", "Prises":"Taken", "Ignorées":"Skipped", "Période":"Period", "7 jours":"7 days", "30 jours":"30 days", "90 jours":"90 days", "1 an":"1 year",
     "Préférences":"Preferences", "Réglages":"Settings", "Langue":"Language", "Choisir la langue d’affichage de NB Care.":"Choose NB Care display language.", "Notifications":"Notifications", "Activer":"Enable", "Mode discret":"Discreet mode", "Sauvegarder mes données":"Back up my data", "Exporter":"Export", "Restaurer une sauvegarde":"Restore a backup", "Importer":"Import", "Réinitialiser NB Care":"Reset NB Care", "Effacer toutes mes données":"Delete all my data",
     "Accueil":"Home", "Famille":"Family", "Français":"French", "Mes documents":"My documents", "Prévention":"Prevention", "Suivi des vaccinations":"Vaccination tracking", "Suivi personnel":"Personal tracking", "Toutes les mesures":"All measurements", "Tension artérielle":"Blood pressure", "Glycémie":"Blood glucose", "Poids":"Weight", "Température":"Temperature", "Fréquence cardiaque":"Heart rate",
-    "Copier la fiche":"Copy health card", "Imprimer / PDF":"Print / PDF", "Partage":"Sharing", "Résumé médecin":"Doctor summary", "Générer le résumé":"Generate summary", "Copier":"Copy"
+    "Copier la fiche":"Copy health card", "Imprimer / PDF":"Print / PDF", "Partage":"Sharing", "Résumé médecin":"Doctor summary", "Générer le résumé":"Generate summary", "Copier":"Copy", "Changer de langue":"Change language", "Choisir la langue":"Choose language"
   },
   es: {
     "Votre santé, au bon moment.":"Tu salud, en el momento adecuado.", "Bienvenue":"Bienvenido", "Votre santé, sans jamais rien oublier.":"Tu salud, sin olvidar nunca nada.",
@@ -104,7 +104,7 @@ const UI_TRANSLATIONS = {
     "Votre espace":"Tu espacio", "Plus":"Más", "Fiche santé":"Ficha de salud", "Documents médicaux":"Documentos médicos", "Vaccinations":"Vacunas", "Mesures santé":"Mediciones de salud", "Historique des prises":"Historial de tomas", "Résumé pour mon médecin":"Resumen para mi médico", "Réglages & confidentialité":"Ajustes y privacidad", "Suivi du cycle":"Seguimiento del ciclo",
     "Historique":"Historial", "Toute la famille":"Toda la familia", "Statut":"Estado", "Tous":"Todos", "Prises":"Tomadas", "Ignorées":"Omitidas", "Période":"Periodo", "7 jours":"7 días", "30 jours":"30 días", "90 jours":"90 días", "1 an":"1 año",
     "Préférences":"Preferencias", "Réglages":"Ajustes", "Langue":"Idioma", "Choisir la langue d’affichage de NB Care.":"Elige el idioma de NB Care.", "Notifications":"Notificaciones", "Activer":"Activar", "Mode discret":"Modo discreto", "Sauvegarder mes données":"Guardar mis datos", "Exporter":"Exportar", "Restaurer une sauvegarde":"Restaurar copia", "Importer":"Importar", "Réinitialiser NB Care":"Restablecer NB Care", "Effacer toutes mes données":"Borrar todos mis datos",
-    "Accueil":"Inicio", "Famille":"Familia", "Français":"Francés", "Mes documents":"Mis documentos", "Prévention":"Prevención", "Suivi des vaccinations":"Seguimiento de vacunas", "Suivi personnel":"Seguimiento personal", "Toutes les mesures":"Todas las mediciones", "Tension artérielle":"Presión arterial", "Glycémie":"Glucemia", "Poids":"Peso", "Température":"Temperatura", "Fréquence cardiaque":"Frecuencia cardíaca", "Copier la fiche":"Copiar ficha", "Imprimer / PDF":"Imprimir / PDF"
+    "Accueil":"Inicio", "Famille":"Familia", "Français":"Francés", "Mes documents":"Mis documentos", "Prévention":"Prevención", "Suivi des vaccinations":"Seguimiento de vacunas", "Suivi personnel":"Seguimiento personal", "Toutes les mesures":"Todas las mediciones", "Tension artérielle":"Presión arterial", "Glycémie":"Glucemia", "Poids":"Peso", "Température":"Temperatura", "Fréquence cardiaque":"Frecuencia cardíaca", "Copier la fiche":"Copiar ficha", "Imprimer / PDF":"Imprimir / PDF", "Changer de langue":"Cambiar idioma", "Choisir la langue":"Elegir idioma"
   },
   ar: {
     "Votre santé, au bon moment.":"صحتك، في الوقت المناسب.", "Bienvenue":"مرحباً", "Votre santé, sans jamais rien oublier.":"صحتك، دون أن تنسى شيئاً.",
@@ -116,7 +116,7 @@ const UI_TRANSLATIONS = {
     "Votre espace":"مساحتك", "Plus":"المزيد", "Fiche santé":"بطاقة الصحة", "Documents médicaux":"الوثائق الطبية", "Vaccinations":"اللقاحات", "Mesures santé":"القياسات الصحية", "Historique des prises":"سجل الجرعات", "Résumé pour mon médecin":"ملخص للطبيب", "Réglages & confidentialité":"الإعدادات والخصوصية", "Suivi du cycle":"متابعة الدورة",
     "Historique":"السجل", "Toute la famille":"كل العائلة", "Statut":"الحالة", "Tous":"الكل", "Prises":"تم أخذها", "Ignorées":"تم تجاوزها", "Période":"الفترة", "7 jours":"7 أيام", "30 jours":"30 يوماً", "90 jours":"90 يوماً", "1 an":"سنة واحدة",
     "Préférences":"التفضيلات", "Réglages":"الإعدادات", "Langue":"اللغة", "Choisir la langue d’affichage de NB Care.":"اختر لغة عرض NB Care.", "Notifications":"الإشعارات", "Activer":"تفعيل", "Mode discret":"الوضع الخاص", "Sauvegarder mes données":"نسخ بياناتي احتياطياً", "Exporter":"تصدير", "Restaurer une sauvegarde":"استعادة نسخة احتياطية", "Importer":"استيراد", "Réinitialiser NB Care":"إعادة ضبط NB Care", "Effacer toutes mes données":"حذف جميع بياناتي",
-    "Accueil":"الرئيسية", "Famille":"العائلة", "Français":"الفرنسية", "Mes documents":"وثائقي", "Prévention":"الوقاية", "Suivi des vaccinations":"متابعة اللقاحات", "Suivi personnel":"المتابعة الشخصية", "Toutes les mesures":"كل القياسات", "Tension artérielle":"ضغط الدم", "Glycémie":"سكر الدم", "Poids":"الوزن", "Température":"الحرارة", "Fréquence cardiaque":"نبض القلب", "Copier la fiche":"نسخ البطاقة", "Imprimer / PDF":"طباعة / PDF"
+    "Accueil":"الرئيسية", "Famille":"العائلة", "Français":"الفرنسية", "Mes documents":"وثائقي", "Prévention":"الوقاية", "Suivi des vaccinations":"متابعة اللقاحات", "Suivi personnel":"المتابعة الشخصية", "Toutes les mesures":"كل القياسات", "Tension artérielle":"ضغط الدم", "Glycémie":"سكر الدم", "Poids":"الوزن", "Température":"الحرارة", "Fréquence cardiaque":"نبض القلب", "Copier la fiche":"نسخ البطاقة", "Imprimer / PDF":"طباعة / PDF", "Changer de langue":"تغيير اللغة", "Choisir la langue":"اختر اللغة"
   }
 };
 const PLACEHOLDER_TRANSLATIONS = {
@@ -129,10 +129,14 @@ function localeForLanguage(){ return LANGUAGE_LOCALES[currentLanguage()] || "fr-
 function translateStaticText(text){ const lang=currentLanguage(); if(lang==="fr") return text; return UI_TRANSLATIONS[lang]?.[text] || text; }
 function applyLanguage(){
   const lang=currentLanguage(); document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr"; document.body.classList.toggle("rtl",lang==="ar");
-  if(lang==="fr") return;
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(n=>{ const raw=n.nodeValue; const clean=raw.trim(); if(!clean) return; const tr=UI_TRANSLATIONS[lang]?.[clean]; if(tr) n.nodeValue=raw.replace(clean,tr); });
-  document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{ const tr=PLACEHOLDER_TRANSLATIONS[lang]?.[el.getAttribute("placeholder")]; if(tr) el.setAttribute("placeholder",tr); });
+  const code=document.getElementById("headerLanguageCode"); if(code) code.textContent=lang.toUpperCase();
+  document.querySelectorAll("[data-language]").forEach(btn=>btn.classList.toggle("active",btn.dataset.language===lang));
+  if(lang!=="fr"){
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(n=>{ const raw=n.nodeValue; const clean=raw.trim(); if(!clean) return; const tr=UI_TRANSLATIONS[lang]?.[clean]; if(tr) n.nodeValue=raw.replace(clean,tr); });
+    document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{ const raw=el.getAttribute("placeholder"); const tr=PLACEHOLDER_TRANSLATIONS[lang]?.[raw]; if(tr) el.setAttribute("placeholder",tr); });
+    document.querySelectorAll("[title],[aria-label]").forEach(el=>{ ["title","aria-label"].forEach(attr=>{ const raw=el.getAttribute(attr); const tr=raw&&UI_TRANSLATIONS[lang]?.[raw]; if(tr) el.setAttribute(attr,tr); }); });
+  }
 }
 
 function toast(message) {
@@ -583,7 +587,18 @@ document.getElementById("measureForm").addEventListener("submit",e=>{e.preventDe
 // v0.5 — search, filters and language
 const globalSearchInput=document.getElementById("globalSearch"); if(globalSearchInput) globalSearchInput.addEventListener("input",e=>searchGlobal(e.target.value));
 ["historyProfileFilter","historyStatusFilter","historyPeriodFilter"].forEach(id=>document.getElementById(id)?.addEventListener("change",renderHistory));
-const languageSelect=document.getElementById("languageSelect"); if(languageSelect){languageSelect.value=currentLanguage();languageSelect.addEventListener("change",e=>{data.settings.language=e.target.value;saveData(false);location.reload();});}
+function changeLanguage(lang){
+  if(!LANGUAGE_LOCALES[lang] || lang===currentLanguage()) return;
+  data.settings.language=lang; saveData(false); location.reload();
+}
+const languageSelect=document.getElementById("languageSelect"); if(languageSelect){languageSelect.value=currentLanguage();languageSelect.addEventListener("change",e=>changeLanguage(e.target.value));}
+const headerLanguageBtn=document.getElementById("headerLanguageBtn");
+const headerLanguageMenu=document.getElementById("headerLanguageMenu");
+if(headerLanguageBtn&&headerLanguageMenu){
+  headerLanguageBtn.addEventListener("click",e=>{e.stopPropagation();const opening=headerLanguageMenu.classList.contains("hidden");headerLanguageMenu.classList.toggle("hidden");headerLanguageBtn.setAttribute("aria-expanded",String(opening));});
+  headerLanguageMenu.querySelectorAll("[data-language]").forEach(btn=>btn.addEventListener("click",()=>changeLanguage(btn.dataset.language)));
+  document.addEventListener("click",e=>{if(!e.target.closest(".language-switcher")){headerLanguageMenu.classList.add("hidden");headerLanguageBtn.setAttribute("aria-expanded","false");}});
+}
 
 // Notifications
 async function requestNotifications() {
