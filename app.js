@@ -296,7 +296,7 @@ function renderDashboard() {
   const skipped = doses.filter(d => d.skipped).length;
   const pending = doses.length - done - skipped;
   const upcoming = getUpcoming();
-  document.getElementById("todayLabel").textContent = new Intl.DateTimeFormat("fr-FR", { weekday:"long", day:"numeric", month:"long" }).format(new Date());
+  document.getElementById("todayLabel").textContent = new Intl.DateTimeFormat(localeForLanguage(), { weekday:"long", day:"numeric", month:"long" }).format(new Date());
   document.getElementById("medCount").textContent = data.medicines.filter(m => medicineIsActive(m, today)).length;
   document.getElementById("apptCount").textContent = data.appointments.filter(a => a.date >= today).length;
   document.getElementById("profileCount").textContent = data.profiles.length;
