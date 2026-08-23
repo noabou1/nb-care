@@ -272,7 +272,7 @@ function renderLowStock() {
 }
 
 function renderHealthCard() {
-  refreshProfileSelects(); const select=document.getElementById("healthProfile"); if(!select || !data.profiles.length) return;
+  const select=document.getElementById("healthProfile"); if(!select || !data.profiles.length) return;
   const id=select.value || data.profiles[0].id; if(!select.value) select.value=id; const p=profileById(id) || data.profiles[0];
   const meds=data.medicines.filter(m=>m.profileId===p.id && medicineIsActive(m));
   const next=data.appointments.filter(a=>a.profileId===p.id && a.date>=todayISO()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
