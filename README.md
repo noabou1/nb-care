@@ -1,17 +1,20 @@
-# NB Care v0.2 — PWA
+# NB Care v0.3 — PWA
 
 NB Care est un prototype PWA d’assistant santé familial. Cette version sert à valider l’interface, les usages et les fonctions avant une future version mobile native/Flutter.
 
 ## Fonctions incluses
 - Onboarding de première ouverture
 - Tableau de bord du jour avec progression des prises
-- Profils familiaux
+- Profils familiaux avec allergies et contact d’urgence
 - Médicaments avec 1 à 3 prises quotidiennes
-- Historique des prises
+- Historique des prises et des prises ignorées
+- Indicateur de régularité sur 7 jours
 - Diminution automatique du stock lors d’une prise
 - Alerte de stock faible
 - Report d’un rappel de 10 minutes lorsque l’application reste active
 - Rendez-vous médicaux
+- Modification des profils, médicaments et rendez-vous existants
+- Fiche santé par profil (copie / impression-PDF)
 - Suivi indicatif du cycle avec mode discret
 - Résumé pour le médecin (copie / impression-PDF)
 - Sauvegarde et restauration JSON
@@ -36,4 +39,4 @@ Puis ouvrir `http://localhost:8000`.
 Cette version stocke les données dans `localStorage`. C’est adapté au prototype mais pas à une version finale manipulant durablement des données de santé. Une version de production devra prévoir un stockage local chiffré, une authentification/verrouillage et une politique de confidentialité adaptée.
 
 ## Limite importante des notifications
-Une PWA web ne garantit pas les rappels locaux programmés lorsque l’application est totalement fermée. NB Care v0.2 permet de valider l’expérience. Pour la version 1.0, une application Flutter avec notifications locales natives est recommandée.
+Une PWA web ne garantit pas les rappels locaux programmés lorsque l’application est totalement fermée. NB Care v0.3 permet de valider l’expérience. Pour la version 1.0, une application Flutter avec notifications locales natives est recommandée.

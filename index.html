@@ -97,6 +97,15 @@
         <div class="panel-title compact"><h3>Stock à surveiller</h3></div>
         <div id="lowStockList"></div>
       </section>
+
+      <section class="panel adherence-panel">
+        <div class="panel-title compact">
+          <div><span class="eyebrow">Suivi</span><h3>Régularité sur 7 jours</h3></div>
+          <strong id="adherenceRate" class="adherence-rate">—</strong>
+        </div>
+        <div class="adherence-bar"><span id="adherenceBar"></span></div>
+        <p id="adherenceText">Ajoutez un traitement pour commencer le suivi.</p>
+      </section>
     </section>
 
     <section id="medicines" class="view">
@@ -148,7 +157,7 @@
           <label class="full">Instructions
             <textarea id="medNotes" placeholder="Après le repas, avec de l’eau…"></textarea>
           </label>
-          <button class="primary full" type="submit">Enregistrer et être rappelé</button>
+          <div class="form-actions full"><button id="medicineSubmitBtn" class="primary" type="submit">Enregistrer et être rappelé</button><button id="cancelMedicineEdit" class="secondary hidden" type="button">Annuler la modification</button></div>
         </form>
       </details>
 
@@ -183,7 +192,7 @@
           <label class="full">Notes
             <textarea id="apptNotes" placeholder="Documents à apporter…"></textarea>
           </label>
-          <button class="primary full" type="submit">Ajouter à mon calendrier santé</button>
+          <div class="form-actions full"><button id="appointmentSubmitBtn" class="primary" type="submit">Ajouter à mon calendrier santé</button><button id="cancelAppointmentEdit" class="secondary hidden" type="button">Annuler la modification</button></div>
         </form>
       </details>
 
@@ -217,7 +226,16 @@
               <option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
             </select>
           </label>
-          <button class="primary full" type="submit">Ajouter le profil</button>
+          <label class="full">Allergies connues
+            <input id="profileAllergies" placeholder="Ex. Pénicilline, arachides…" />
+          </label>
+          <label>Contact d’urgence
+            <input id="profileEmergencyName" placeholder="Nom du proche" />
+          </label>
+          <label>Téléphone d’urgence
+            <input id="profileEmergencyPhone" type="tel" placeholder="Ex. +212…" />
+          </label>
+          <div class="form-actions full"><button id="profileSubmitBtn" class="primary" type="submit">Ajouter le profil</button><button id="cancelProfileEdit" class="secondary hidden" type="button">Annuler la modification</button></div>
         </form>
       </details>
       <div id="profileList" class="profile-grid"></div>
@@ -227,11 +245,25 @@
       <div class="section-head simple"><div><span class="eyebrow gold">Votre espace</span><h2>Plus</h2></div></div>
       <div class="menu-list">
         <button id="cycleMenuItem" class="menu-card" data-go="cycle"><span class="menu-icon blush">◉</span><span><strong>Suivi du cycle</strong><small>Espace privé et estimations indicatives</small></span><b>›</b></button>
+        <button class="menu-card" data-go="healthcard"><span class="menu-icon mint">♡</span><span><strong>Fiche santé</strong><small>Informations essentielles et contact d’urgence</small></span><b>›</b></button>
         <button class="menu-card" data-go="history"><span class="menu-icon mint">✓</span><span><strong>Historique des prises</strong><small>Retrouvez les prises enregistrées</small></span><b>›</b></button>
         <button class="menu-card" data-go="doctor"><span class="menu-icon sand">↗</span><span><strong>Résumé pour mon médecin</strong><small>Un récapitulatif lisible de vos traitements</small></span><b>›</b></button>
         <button class="menu-card" data-go="settings"><span class="menu-icon gray">⚙</span><span><strong>Réglages & confidentialité</strong><small>Rappels, mode discret et sauvegarde</small></span><b>›</b></button>
       </div>
-      <div class="about-card"><span class="brand-mark small">✦</span><div><strong>NB Care v0.2</strong><p>Prototype PWA — vos données sont conservées localement sur cet appareil.</p></div></div>
+      <div class="about-card"><span class="brand-mark small">✦</span><div><strong>NB Care v0.3</strong><p>Prototype PWA — vos données sont conservées localement sur cet appareil.</p></div></div>
+    </section>
+
+
+    <section id="healthcard" class="view subview">
+      <div class="section-head"><button class="back-btn" data-go="more" aria-label="Retour">‹</button><div><span class="eyebrow gold">Informations essentielles</span><h2>Fiche santé</h2></div></div>
+      <div class="panel doctor-panel">
+        <p>Cette fiche rassemble les informations que vous avez saisies dans NB Care. Vérifiez-les avant de les présenter à un professionnel de santé.</p>
+        <label>Profil
+          <select id="healthProfile"></select>
+        </label>
+      </div>
+      <div id="healthCardContent" class="panel health-card-content"></div>
+      <div class="action-row"><button id="copyHealthCardBtn" class="secondary">Copier la fiche</button><button id="printHealthCardBtn" class="secondary">Imprimer / PDF</button></div>
     </section>
 
     <section id="cycle" class="view subview">

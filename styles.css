@@ -36,3 +36,36 @@ main{max-width:760px;margin:0 auto;padding:12px 18px 28px}.view{display:none;ani
 @media(min-width:761px){body{background:#e9e1d5}.app-header,main,.bottom-nav{background-color:var(--surface-2)}main{min-height:calc(100vh - 75px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 @media print{.app-header,.bottom-nav,.section-head,.doctor-panel,.action-row,.toast{display:none!important}body{background:#fff;padding:0}.view{display:none!important}#doctor.view{display:block!important}#doctorSummary{display:block!important;border:0;box-shadow:none;margin:0;padding:0}main{max-width:none;padding:0}}
+
+/* ==========================================================
+   NB CARE v0.3 additions
+   ========================================================== */
+.form-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.form-actions .primary { flex:1 1 220px; }
+.form-actions .secondary { flex:0 1 auto; }
+.profile-actions { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.dose-actions { display:inline-flex; gap:6px; flex-wrap:wrap; }
+.small-btn.skipped { background:var(--coral-soft); color:var(--coral); border-color:rgba(231,111,81,.2); }
+.adherence-panel p { font-size:.84rem; margin-top:10px; }
+.adherence-rate { font-family:var(--font-display); font-size:1.7rem; color:var(--teal-dark); }
+.adherence-bar { height:9px; border-radius:999px; background:var(--teal-soft-40); overflow:hidden; margin-top:12px; }
+.adherence-bar span { display:block; height:100%; width:0; border-radius:inherit; background:var(--teal); transition:width 450ms var(--ease); }
+.health-card-content { overflow:hidden; }
+.health-card-head { display:flex; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+.avatar.large { width:56px; height:56px; font-size:1.35rem; }
+.health-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 20px; }
+.health-grid > div { padding:12px; border-radius:var(--radius-md); background:var(--surface); display:flex; flex-direction:column; gap:4px; }
+.health-grid .wide { grid-column:1 / -1; }
+.health-grid small { color:var(--ink-soft); font-size:.72rem; }
+.health-grid strong { font-size:.9rem; }
+.health-card-content h4 { margin:18px 0 8px; font-family:var(--font-display); font-size:1rem; }
+.health-card-content ul { margin:8px 0 0; padding-left:20px; color:var(--ink-soft); }
+.history-status { font-size:.78rem; color:var(--teal-dark); }
+.skipped-text { color:var(--coral); }
+@media (max-width:560px) {
+  .profile-actions { width:100%; margin-left:68px; justify-content:flex-start; }
+  .health-grid { grid-template-columns:1fr; }
+  .health-grid .wide { grid-column:auto; }
+  .form-actions { flex-direction:column; align-items:stretch; }
+  .form-actions .primary, .form-actions .secondary { width:100%; }
+}

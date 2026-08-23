@@ -1,6 +1,7 @@
-const STORAGE_KEY = "nbCareDataV2";
+const STORAGE_KEY = "nbCareDataV3";
+const PREVIOUS_STORAGE_KEY = "nbCareDataV2";
 const OLD_STORAGE_KEY = "nbCareDataV1";
-const ONBOARDING_KEY = "nbCareOnboardingV2";
+const ONBOARDING_KEY = "nbCareOnboardingV3";
 
 const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`);
 const todayISO = () => {
@@ -9,12 +10,13 @@ const todayISO = () => {
   return new Date(d.getTime() - offset * 60000).toISOString().slice(0, 10);
 };
 const defaultData = () => ({
-  version: 2,
-  profiles: [{ id: uid(), name: "Mon profil", relation: "Moi", birth: "", blood: "" }],
+  version: 3,
+  profiles: [{ id: uid(), name: "Mon profil", relation: "Moi", birth: "", blood: "", allergies: "", emergencyName: "", emergencyPhone: "" }],
   medicines: [],
   appointments: [],
   cycle: null,
   taken: {},
+  skipped: {},
   snoozes: [],
   settings: { discreetMode: false }
 });
@@ -25,7 +27,9 @@ let toastTimer;
 function migrate(raw) {
   const base = defaultData();
   if (!raw || typeof raw !== "object") return base;
-  base.profiles = Array.isArray(raw.profiles) && raw.profiles.length ? raw.profiles : base.profiles;
+  base.profiles = Array.isArray(raw.profiles) && raw.profiles.length ? raw.profiles.map(p => ({
+    allergies: "", emergencyName: "", emergencyPhone: "", ...p
+  })) : base.profiles;
   base.medicines = Array.isArray(raw.medicines) ? raw.medicines.map(m => ({
     ...m,
     times: Array.isArray(m.times) && m.times.length ? m.times : [m.time || "08:00"],
@@ -34,6 +38,7 @@ function migrate(raw) {
   base.appointments = Array.isArray(raw.appointments) ? raw.appointments : [];
   base.cycle = raw.cycle || null;
   base.taken = raw.taken && typeof raw.taken === "object" ? raw.taken : {};
+  base.skipped = raw.skipped && typeof raw.skipped === "object" ? raw.skipped : {};
   base.snoozes = Array.isArray(raw.snoozes) ? raw.snoozes : [];
   base.settings = { ...base.settings, ...(raw.settings || {}) };
   return base;
@@ -41,8 +46,14 @@ function migrate(raw) {
 
 function loadData() {
   try {
-    const v2 = localStorage.getItem(STORAGE_KEY);
-    if (v2) return migrate(JSON.parse(v2));
+    const v3 = localStorage.getItem(STORAGE_KEY);
+    if (v3) return migrate(JSON.parse(v3));
+    const v2 = localStorage.getItem(PREVIOUS_STORAGE_KEY);
+    if (v2) {
+      const migrated = migrate(JSON.parse(v2));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
+    }
     const v1 = localStorage.getItem(OLD_STORAGE_KEY);
     if (v1) {
       const migrated = migrate(JSON.parse(v1));
@@ -89,6 +100,7 @@ function goTo(target) {
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (target === "history") renderHistory();
   if (target === "doctor") refreshDoctorSelect();
+  if (target === "healthcard") renderHealthCard();
 }
 document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => goTo(btn.dataset.target)));
 document.querySelectorAll("[data-go]").forEach(btn => btn.addEventListener("click", () => goTo(btn.dataset.go)));
@@ -104,6 +116,8 @@ function refreshProfileSelects() {
   document.getElementById("medProfile").innerHTML = options;
   document.getElementById("apptProfile").innerHTML = options;
   document.getElementById("doctorProfile").innerHTML = `<option value="all">Toute la famille</option>${options}`;
+  const health = document.getElementById("healthProfile");
+  if (health) health.innerHTML = options;
 }
 
 function renderProfiles() {
@@ -116,8 +130,9 @@ function renderProfiles() {
       <div><strong>${escapeHtml(p.name)}</strong><span class="badge">${escapeHtml(p.relation)}</span>
         <small>${p.blood ? `Groupe sanguin : ${escapeHtml(p.blood)}` : "Groupe sanguin non renseigné"}</small>
         ${p.birth ? `<small>Né(e) le ${formatDate(p.birth)}</small>` : ""}
+        ${p.allergies ? `<small>Allergies : ${escapeHtml(p.allergies)}</small>` : ""}
       </div>
-      ${data.profiles.length > 1 ? `<button class="profile-delete" onclick="deleteProfile('${p.id}')">Supprimer</button>` : ""}
+      <div class="profile-actions"><button class="small-btn" onclick="editProfile('${p.id}')">Modifier</button>${data.profiles.length > 1 ? `<button class="small-btn danger" onclick="deleteProfile('${p.id}')">Supprimer</button>` : ""}</div>
     </article>`;
   }).join("");
 }
@@ -136,6 +151,9 @@ function isDoseTaken(medId, time, day = todayISO()) {
   const entries = takenKeysForDay(day);
   return entries.includes(doseKey(medId, time)) || entries.includes(medId);
 }
+function skippedKeysForDay(day) { return Array.isArray(data.skipped?.[day]) ? data.skipped[day] : []; }
+function isDoseSkipped(medId, time, day = todayISO()) { return skippedKeysForDay(day).includes(doseKey(medId, time)); }
+function doseStatus(medId, time, day = todayISO()) { return isDoseTaken(medId,time,day) ? "taken" : isDoseSkipped(medId,time,day) ? "skipped" : "pending"; }
 
 function renderMedicines() {
   const active = data.medicines.filter(m => medicineIsActive(m));
@@ -159,8 +177,9 @@ function renderMedicines() {
         <span class="stock-chip ${low ? "low" : ""}">${m.stock ? `${low ? "⚠ " : ""}Stock : ${m.stock}` : "Stock non suivi"}</span>
       </div>
       <div class="actions">
-        ${medicineIsActive(m) ? times.map(t => isDoseTaken(m.id, t) ? `<button class="small-btn" disabled>✓ ${escapeHtml(t)}</button>` : `<button class="small-btn primary-action" onclick="markTaken('${m.id}','${t}')">Pris ${escapeHtml(t)}</button>`).join("") : ""}
+        ${medicineIsActive(m) ? times.map(t => { const st = doseStatus(m.id,t); return st === "taken" ? `<button class="small-btn" disabled>✓ ${escapeHtml(t)}</button>` : st === "skipped" ? `<button class="small-btn skipped" disabled>Ignorée ${escapeHtml(t)}</button>` : `<span class="dose-actions"><button class="small-btn primary-action" onclick="markTaken('${m.id}','${t}')">Pris ${escapeHtml(t)}</button><button class="small-btn" onclick="markSkipped('${m.id}','${t}')">Ignorer</button></span>`; }).join("") : ""}
         ${medicineIsActive(m) && !completed ? `<button class="small-btn snooze" onclick="snoozeMedicine('${m.id}')">Reporter 10 min</button>` : ""}
+        <button class="small-btn" onclick="editMedicine('${m.id}')">Modifier</button>
         <button class="small-btn danger" onclick="deleteMedicine('${m.id}')">Supprimer</button>
       </div>
     </article>`;
@@ -182,17 +201,17 @@ function renderAppointments() {
       <p><strong>${formatDate(a.date)}</strong> à ${escapeHtml(a.time)}</p>
       ${a.place ? `<p>${escapeHtml(a.place)}</p>` : ""}${a.notes ? `<p>${escapeHtml(a.notes)}</p>` : ""}
     </div>
-    <div class="actions"><button class="small-btn danger" onclick="deleteAppointment('${a.id}')">Supprimer</button></div>
+    <div class="actions"><button class="small-btn" onclick="editAppointment('${a.id}')">Modifier</button><button class="small-btn danger" onclick="deleteAppointment('${a.id}')">Supprimer</button></div>
   </article>`).join("");
 }
 
 function getTodayDoses() {
   const today = todayISO();
-  return data.medicines.filter(m => medicineIsActive(m, today)).flatMap(m => medicineTimes(m).map(time => ({ med:m, time, taken:isDoseTaken(m.id, time, today) })));
+  return data.medicines.filter(m => medicineIsActive(m, today)).flatMap(m => medicineTimes(m).map(time => ({ med:m, time, taken:isDoseTaken(m.id, time, today), skipped:isDoseSkipped(m.id,time,today) })));
 }
 function getUpcoming() {
   const today = todayISO();
-  const doses = getTodayDoses().filter(d => !d.taken).map(d => ({ type:"medicine", title:`${d.med.name} — ${d.med.dose}`, when:d.time, key:`${today}T${d.time}`, profile:profileName(d.med.profileId) }));
+  const doses = getTodayDoses().filter(d => !d.taken && !d.skipped).map(d => ({ type:"medicine", title:`${d.med.name} — ${d.med.dose}`, when:d.time, key:`${today}T${d.time}`, profile:profileName(d.med.profileId) }));
   const appointments = data.appointments.filter(a => a.date >= today).map(a => ({ type:"appointment", title:a.doctor, when:a.date === today ? a.time : formatShortDate(a.date), key:`${a.date}T${a.time}`, profile:profileName(a.profileId) }));
   return [...doses, ...appointments].sort((a,b) => a.key.localeCompare(b.key)).slice(0, 6);
 }
@@ -200,6 +219,8 @@ function renderDashboard() {
   const today = todayISO();
   const doses = getTodayDoses();
   const done = doses.filter(d => d.taken).length;
+  const skipped = doses.filter(d => d.skipped).length;
+  const pending = doses.length - done - skipped;
   const upcoming = getUpcoming();
   document.getElementById("todayLabel").textContent = new Intl.DateTimeFormat("fr-FR", { weekday:"long", day:"numeric", month:"long" }).format(new Date());
   document.getElementById("medCount").textContent = data.medicines.filter(m => medicineIsActive(m, today)).length;
@@ -209,20 +230,46 @@ function renderDashboard() {
   const circumference = 251.2;
   const ratio = doses.length ? done / doses.length : 0;
   document.getElementById("ringValue").style.strokeDashoffset = String(circumference * (1 - ratio));
-  document.getElementById("summaryText").textContent = doses.length === 0 ? "Aucune prise prévue pour aujourd’hui." : done === doses.length ? "Toutes les prises du jour sont enregistrées." : `Il vous reste ${doses.length - done} prise${doses.length - done > 1 ? "s" : ""} aujourd’hui.`;
+  document.getElementById("summaryText").textContent = doses.length === 0 ? "Aucune prise prévue pour aujourd’hui." : pending === 0 ? (skipped ? `${done} prise(s) effectuée(s), ${skipped} ignorée(s) aujourd’hui.` : "Toutes les prises du jour sont enregistrées.") : `Il vous reste ${pending} prise${pending > 1 ? "s" : ""} aujourd’hui.`;
   document.getElementById("upcomingList").innerHTML = upcoming.length ? upcoming.map(i => `<div class="timeline-item ${i.type === "appointment" ? "appointment" : ""}">
     <div class="timeline-icon">${i.type === "medicine" ? "💊" : "◫"}</div>
     <div class="timeline-main"><strong>${escapeHtml(i.title)}</strong><small>${escapeHtml(i.profile)}</small></div>
     <div class="timeline-time">${escapeHtml(i.when)}</div>
   </div>`).join("") : `<div class="timeline-empty">Aucun rappel à afficher. Votre journée est libre.</div>`;
   renderLowStock();
+  renderAdherence();
 }
+function dayISOOffset(offset) { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+offset); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function scheduledDoseCount(day, profileId = null) { return data.medicines.filter(m => medicineIsActive(m,day) && (!profileId || m.profileId === profileId)).reduce((sum,m)=>sum+medicineTimes(m).length,0); }
+function adherenceStats(days = 7, profileId = null) {
+  let planned=0,taken=0,skipped=0;
+  for (let i=-(days-1); i<=0; i++) { const day=dayISOOffset(i); planned += scheduledDoseCount(day,profileId); const meds = new Set(data.medicines.filter(m=>!profileId||m.profileId===profileId).map(m=>m.id)); taken += takenKeysForDay(day).filter(k=>meds.has(String(k).split("@")[0])).length; skipped += skippedKeysForDay(day).filter(k=>meds.has(String(k).split("@")[0])).length; }
+  const rate = planned ? Math.min(100,Math.round((taken/planned)*100)) : null; return {planned,taken,skipped,rate};
+}
+function renderAdherence() {
+  const st=adherenceStats(7); const rate=document.getElementById("adherenceRate"); if(!rate) return;
+  rate.textContent = st.rate === null ? "—" : `${st.rate}%`; document.getElementById("adherenceBar").style.width = `${st.rate || 0}%`;
+  document.getElementById("adherenceText").textContent = st.planned ? `${st.taken} prise(s) enregistrée(s) sur ${st.planned} prévue(s)${st.skipped ? ` · ${st.skipped} ignorée(s)` : ""}.` : "Ajoutez un traitement pour commencer le suivi.";
+}
+
 function renderLowStock() {
   const low = data.medicines.filter(m => Number(m.stock) > 0 && Number(m.stock) <= Number(m.stockThreshold ?? 3));
   const panel = document.getElementById("lowStockPanel");
   if (!low.length) { panel.classList.add("hidden"); return; }
   panel.classList.remove("hidden");
   document.getElementById("lowStockList").innerHTML = low.map(m => `<div class="stock-warning"><span>${escapeHtml(m.name)} · ${escapeHtml(profileName(m.profileId))}</span><strong>${m.stock} restant(s)</strong></div>`).join("");
+}
+
+function renderHealthCard() {
+  refreshProfileSelects(); const select=document.getElementById("healthProfile"); if(!select || !data.profiles.length) return;
+  const id=select.value || data.profiles[0].id; if(!select.value) select.value=id; const p=profileById(id) || data.profiles[0];
+  const meds=data.medicines.filter(m=>m.profileId===p.id && medicineIsActive(m));
+  const next=data.appointments.filter(a=>a.profileId===p.id && a.date>=todayISO()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+  document.getElementById("healthCardContent").innerHTML = `<div class="health-card-head"><div class="avatar large">${escapeHtml((p.name||"?").charAt(0).toUpperCase())}</div><div><h3>${escapeHtml(p.name)}</h3><span class="badge">${escapeHtml(p.relation)}</span></div></div>
+    <div class="health-grid"><div><small>Groupe sanguin</small><strong>${escapeHtml(p.blood||"Non renseigné")}</strong></div><div><small>Date de naissance</small><strong>${p.birth?formatDate(p.birth):"Non renseignée"}</strong></div><div class="wide"><small>Allergies connues</small><strong>${escapeHtml(p.allergies||"Aucune renseignée")}</strong></div><div><small>Contact d’urgence</small><strong>${escapeHtml(p.emergencyName||"Non renseigné")}</strong></div><div><small>Téléphone</small><strong>${escapeHtml(p.emergencyPhone||"Non renseigné")}</strong></div></div>
+    <h4>Traitements actifs</h4>${meds.length?`<ul>${meds.map(m=>`<li>${escapeHtml(m.name)} — ${escapeHtml(m.dose)} · ${medicineTimes(m).map(escapeHtml).join(" / ")}</li>`).join("")}</ul>`:"<p>Aucun traitement actif enregistré.</p>"}
+    <h4>Prochain rendez-vous</h4><p>${next?`${escapeHtml(next.doctor)} — ${formatDate(next.date)} à ${escapeHtml(next.time)}`:"Aucun rendez-vous à venir."}</p>
+    <p class="medical-disclaimer">Cette fiche reprend uniquement les informations saisies dans NB Care et ne remplace pas un dossier médical officiel.</p>`;
 }
 
 function renderCycle() {
@@ -248,16 +295,15 @@ function renderMore() {
 
 function renderHistory() {
   const container = document.getElementById("historyList");
-  const days = Object.keys(data.taken).sort().reverse().slice(0, 30);
+  const days = [...new Set([...Object.keys(data.taken||{}), ...Object.keys(data.skipped||{})])].sort().reverse().slice(0, 30);
   const total = days.reduce((sum, day) => sum + (Array.isArray(data.taken[day]) ? data.taken[day].length : 0), 0);
   document.getElementById("historyTotal").textContent = total;
   if (!days.length) { container.innerHTML = `<div class="empty-card">Aucune prise enregistrée pour le moment.</div>`; return; }
   container.innerHTML = days.map(day => {
-    const entries = data.taken[day] || [];
-    const rows = entries.map(entry => {
-      const [id, time] = String(entry).split("@");
-      const med = data.medicines.find(m => m.id === id);
-      return `<div class="history-item"><strong>${escapeHtml(med?.name || "Médicament")}</strong><span>${escapeHtml(time || "Prise enregistrée")}</span></div>`;
+    const entries = data.taken[day] || []; const skippedEntries=data.skipped?.[day]||[];
+    const rows = [...entries.map(entry=>({entry,status:"Prise"})), ...skippedEntries.map(entry=>({entry,status:"Ignorée"}))].map(({entry,status}) => {
+      const [id, time] = String(entry).split("@"); const med = data.medicines.find(m => m.id === id);
+      return `<div class="history-item"><strong>${escapeHtml(med?.name || "Médicament")}</strong><span class="history-status ${status==='Ignorée'?'skipped-text':''}">${status} · ${escapeHtml(time || "")}</span></div>`;
     }).join("");
     return `<div class="panel"><div class="history-date">${formatDate(day)}</div>${rows}</div>`;
   }).join("");
@@ -280,16 +326,21 @@ function generateDoctorSummary() {
 }
 
 function renderAll() {
-  renderProfiles(); renderMedicines(); renderAppointments(); renderCycle(); renderDashboard(); renderMore(); setDefaults();
+  renderProfiles(); renderMedicines(); renderAppointments(); renderCycle(); renderDashboard(); renderMore(); if (document.getElementById("healthProfile")) renderHealthCard(); setDefaults();
 }
 
 // Forms
+let editingProfileId = null;
+let editingMedicineId = null;
+let editingAppointmentId = null;
+
 const profileForm = document.getElementById("profileForm");
 profileForm.addEventListener("submit", e => {
   e.preventDefault();
   const name = document.getElementById("profileName").value.trim(); if (!name) return;
-  data.profiles.push({ id:uid(), name, relation:document.getElementById("profileRelation").value, birth:document.getElementById("profileBirth").value, blood:document.getElementById("profileBlood").value });
-  e.target.reset(); saveData(); toast("Profil ajouté.");
+  const payload = { name, relation:document.getElementById("profileRelation").value, birth:document.getElementById("profileBirth").value, blood:document.getElementById("profileBlood").value, allergies:document.getElementById("profileAllergies").value.trim(), emergencyName:document.getElementById("profileEmergencyName").value.trim(), emergencyPhone:document.getElementById("profileEmergencyPhone").value.trim() };
+  if (editingProfileId) { const idx=data.profiles.findIndex(p=>p.id===editingProfileId); if(idx>=0) data.profiles[idx]={...data.profiles[idx],...payload}; editingProfileId=null; } else data.profiles.push({ id:uid(), ...payload });
+  e.target.reset(); resetProfileForm(); saveData(); toast("Profil enregistré.");
 });
 
 function updateFrequencyFields() {
@@ -306,18 +357,17 @@ medicineForm.addEventListener("submit", e => {
   e.preventDefault();
   const frequency = Number(document.getElementById("medFrequency").value);
   const times = [document.getElementById("medTime1").value, document.getElementById("medTime2").value, document.getElementById("medTime3").value].slice(0, frequency).filter(Boolean);
-  data.medicines.push({
-    id:uid(), profileId:document.getElementById("medProfile").value, name:document.getElementById("medName").value.trim(), dose:document.getElementById("medDose").value.trim(), times,
-    start:document.getElementById("medStart").value, days:Number(document.getElementById("medDays").value), stock:Number(document.getElementById("medStock").value || 0), stockThreshold:Number(document.getElementById("medStockThreshold").value || 3), notes:document.getElementById("medNotes").value.trim()
-  });
-  e.target.reset(); document.getElementById("medDays").value = 7; document.getElementById("medStockThreshold").value = 3; updateFrequencyFields(); setDefaults(); saveData(); toast("Médicament enregistré.");
+  const payload = { profileId:document.getElementById("medProfile").value, name:document.getElementById("medName").value.trim(), dose:document.getElementById("medDose").value.trim(), times, start:document.getElementById("medStart").value, days:Number(document.getElementById("medDays").value), stock:Number(document.getElementById("medStock").value || 0), stockThreshold:Number(document.getElementById("medStockThreshold").value || 3), notes:document.getElementById("medNotes").value.trim() };
+  if (editingMedicineId) { const idx=data.medicines.findIndex(m=>m.id===editingMedicineId); if(idx>=0) data.medicines[idx]={...data.medicines[idx],...payload}; editingMedicineId=null; } else data.medicines.push({ id:uid(), ...payload });
+  e.target.reset(); resetMedicineForm(); setDefaults(); saveData(); toast("Médicament enregistré.");
 });
 
 const appointmentForm = document.getElementById("appointmentForm");
 appointmentForm.addEventListener("submit", e => {
   e.preventDefault();
-  data.appointments.push({ id:uid(), profileId:document.getElementById("apptProfile").value, doctor:document.getElementById("apptDoctor").value.trim(), date:document.getElementById("apptDate").value, time:document.getElementById("apptTime").value, place:document.getElementById("apptPlace").value.trim(), notes:document.getElementById("apptNotes").value.trim() });
-  e.target.reset(); setDefaults(); saveData(); toast("Rendez-vous ajouté.");
+  const payload={ profileId:document.getElementById("apptProfile").value, doctor:document.getElementById("apptDoctor").value.trim(), date:document.getElementById("apptDate").value, time:document.getElementById("apptTime").value, place:document.getElementById("apptPlace").value.trim(), notes:document.getElementById("apptNotes").value.trim() };
+  if(editingAppointmentId){ const idx=data.appointments.findIndex(a=>a.id===editingAppointmentId); if(idx>=0) data.appointments[idx]={...data.appointments[idx],...payload}; editingAppointmentId=null; } else data.appointments.push({id:uid(),...payload});
+  e.target.reset(); resetAppointmentForm(); setDefaults(); saveData(); toast("Rendez-vous enregistré.");
 });
 
 document.getElementById("cycleForm").addEventListener("submit", e => {
@@ -327,6 +377,18 @@ document.getElementById("cycleForm").addEventListener("submit", e => {
 });
 
 // Item actions
+function resetProfileForm(){ editingProfileId=null; document.getElementById("profileSubmitBtn").textContent="Ajouter le profil"; document.getElementById("cancelProfileEdit").classList.add("hidden"); }
+function resetMedicineForm(){ editingMedicineId=null; document.getElementById("medicineSubmitBtn").textContent="Enregistrer et être rappelé"; document.getElementById("cancelMedicineEdit").classList.add("hidden"); document.getElementById("medDays").value=7; document.getElementById("medStockThreshold").value=3; updateFrequencyFields(); }
+function resetAppointmentForm(){ editingAppointmentId=null; document.getElementById("appointmentSubmitBtn").textContent="Ajouter à mon calendrier santé"; document.getElementById("cancelAppointmentEdit").classList.add("hidden"); }
+window.editProfile=id=>{ const p=profileById(id); if(!p)return; editingProfileId=id; goTo("family"); const d=document.querySelector("#family details"); if(d)d.open=true; document.getElementById("profileName").value=p.name||""; document.getElementById("profileRelation").value=p.relation||"Autre"; document.getElementById("profileBirth").value=p.birth||""; document.getElementById("profileBlood").value=p.blood||""; document.getElementById("profileAllergies").value=p.allergies||""; document.getElementById("profileEmergencyName").value=p.emergencyName||""; document.getElementById("profileEmergencyPhone").value=p.emergencyPhone||""; document.getElementById("profileSubmitBtn").textContent="Enregistrer les modifications"; document.getElementById("cancelProfileEdit").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); };
+window.editMedicine=id=>{ const m=data.medicines.find(x=>x.id===id); if(!m)return; editingMedicineId=id; goTo("medicines"); const d=document.querySelector("#medicines details"); if(d)d.open=true; document.getElementById("medProfile").value=m.profileId; document.getElementById("medName").value=m.name||""; document.getElementById("medDose").value=m.dose||""; const ts=medicineTimes(m); document.getElementById("medFrequency").value=String(Math.min(3,Math.max(1,ts.length))); updateFrequencyFields(); [1,2,3].forEach((n,i)=>document.getElementById(`medTime${n}`).value=ts[i]||""); document.getElementById("medStart").value=m.start||todayISO(); document.getElementById("medDays").value=m.days||7; document.getElementById("medStock").value=m.stock||0; document.getElementById("medStockThreshold").value=m.stockThreshold??3; document.getElementById("medNotes").value=m.notes||""; document.getElementById("medicineSubmitBtn").textContent="Enregistrer les modifications"; document.getElementById("cancelMedicineEdit").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); };
+window.editAppointment=id=>{ const a=data.appointments.find(x=>x.id===id); if(!a)return; editingAppointmentId=id; goTo("appointments"); const d=document.querySelector("#appointments details"); if(d)d.open=true; document.getElementById("apptProfile").value=a.profileId; document.getElementById("apptDoctor").value=a.doctor||""; document.getElementById("apptDate").value=a.date||todayISO(); document.getElementById("apptTime").value=a.time||""; document.getElementById("apptPlace").value=a.place||""; document.getElementById("apptNotes").value=a.notes||""; document.getElementById("appointmentSubmitBtn").textContent="Enregistrer les modifications"; document.getElementById("cancelAppointmentEdit").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); };
+window.markSkipped=(id,time)=>{ const med=data.medicines.find(m=>m.id===id); if(!med)return; const day=todayISO(); data.skipped[day] ||= []; const key=doseKey(id,time); if(!data.skipped[day].includes(key) && !isDoseTaken(id,time,day)) data.skipped[day].push(key); saveData(); toast(`${med.name} — prise de ${time} marquée comme ignorée.`); };
+
+document.getElementById("cancelProfileEdit").addEventListener("click",()=>{profileForm.reset();resetProfileForm();});
+document.getElementById("cancelMedicineEdit").addEventListener("click",()=>{medicineForm.reset();resetMedicineForm();setDefaults();});
+document.getElementById("cancelAppointmentEdit").addEventListener("click",()=>{appointmentForm.reset();resetAppointmentForm();setDefaults();});
+
 window.deleteProfile = id => {
   if (!confirm("Supprimer ce profil et les données qui lui sont liées ?")) return;
   data.profiles = data.profiles.filter(p => p.id !== id);
@@ -350,6 +412,7 @@ window.markTaken = (id, time) => {
   const key = doseKey(id, time);
   if (!data.taken[day].includes(key) && !data.taken[day].includes(id)) {
     data.taken[day].push(key);
+    if (data.skipped?.[day]) data.skipped[day] = data.skipped[day].filter(k => k !== key);
     if (med.stock > 0) med.stock -= 1;
   }
   saveData(); toast(`${med.name} — prise de ${time} enregistrée.`);
@@ -404,6 +467,10 @@ document.getElementById("copySummaryBtn").addEventListener("click", async () => 
 });
 document.getElementById("printSummaryBtn").addEventListener("click", () => window.print());
 
+document.getElementById("healthProfile").addEventListener("change", renderHealthCard);
+document.getElementById("copyHealthCardBtn").addEventListener("click", async()=>{ try{ await navigator.clipboard.writeText(document.getElementById("healthCardContent").innerText.trim()); toast("Fiche santé copiée."); }catch{ toast("Copie impossible sur cet appareil."); }});
+document.getElementById("printHealthCardBtn").addEventListener("click",()=>window.print());
+
 // Settings and backups
 document.getElementById("discreetToggle").addEventListener("change", e => { data.settings.discreetMode = e.target.checked; saveData(); toast(e.target.checked ? "Suivi du cycle masqué du menu Plus." : "Suivi du cycle visible."); });
 document.getElementById("exportDataBtn").addEventListener("click", () => {
@@ -417,7 +484,7 @@ document.getElementById("importDataInput").addEventListener("change", async e =>
 });
 document.getElementById("resetDataBtn").addEventListener("click", () => {
   if (!confirm("Effacer toutes les données NB Care enregistrées sur cet appareil ?")) return;
-  data = defaultData(); localStorage.removeItem(OLD_STORAGE_KEY); saveData(); toast("NB Care a été réinitialisé."); goTo("home");
+  data = defaultData(); localStorage.removeItem(OLD_STORAGE_KEY); localStorage.removeItem(PREVIOUS_STORAGE_KEY); saveData(); toast("NB Care a été réinitialisé."); goTo("home");
 });
 
 // Onboarding
