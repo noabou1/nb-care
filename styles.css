@@ -35,15 +35,7 @@ main{max-width:760px;margin:0 auto;padding:12px 18px 28px}.view{display:none;ani
 @media(max-width:560px){.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.hero-card{padding:21px}.hero-card h2{font-size:1.35rem}.progress-ring{width:76px;height:76px;flex-basis:76px}.stats-grid{gap:8px}.stat-card{min-height:108px;padding:10px 6px}.stat-card small{font-size:.62rem}.stat-card strong{font-size:1.45rem}.app-header{padding:12px 16px}main{padding:10px 15px 24px}.section-head h2{font-size:1.55rem}.panel{padding:16px}.details-form{padding:15px 16px 18px}.actions{grid-column:1/-1;margin-left:53px}.item-card{grid-template-columns:42px 1fr}.profile-card{grid-template-columns:44px 1fr auto}.avatar{width:44px;height:44px}.doctor-panel{padding:17px}.settings-row{align-items:center}.onboarding{padding-top:18px}.onboarding-art{width:165px;height:165px}.onboarding h1{font-size:1.75rem}}
 @media(min-width:761px){body{background:#e9e1d5}.app-header,main,.bottom-nav{background-color:var(--surface-2)}main{min-height:calc(100vh - 75px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
-@media print{
-  .app-header,.bottom-nav,.section-head,.doctor-panel,.action-row,.toast{display:none!important}
-  body{background:#fff;padding:0}
-  .view{display:none!important}
-  #doctor.view,#healthcard.view{display:block!important}
-  #doctorSummary,#healthCardContent{display:block!important;border:0;box-shadow:none;margin:0;padding:0}
-  #healthcard .action-row{display:none!important}
-  main{max-width:none;padding:0}
-}
+@media print{.app-header,.bottom-nav,.section-head,.doctor-panel,.action-row,.toast{display:none!important}body{background:#fff;padding:0}.view{display:none!important}#doctor.view,#healthcard.view{display:block!important}#doctorSummary,#healthCardContent{display:block!important;border:0;box-shadow:none;margin:0;padding:0}#healthcard .action-row{display:none!important}main{max-width:none;padding:0}}
 
 /* ==========================================================
    NB CARE v0.3 additions
@@ -77,3 +69,9 @@ main{max-width:760px;margin:0 auto;padding:12px 18px 28px}.view{display:none;ani
   .form-actions { flex-direction:column; align-items:stretch; }
   .form-actions .primary, .form-actions .secondary { width:100%; }
 }
+
+/* ==========================================================
+   NB CARE v0.4 additions
+   ========================================================== */
+.measure-filter-panel{padding:12px 16px}.measure-filter-panel label{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:.76rem;font-weight:700;color:var(--ink-soft)}.measure-filter-panel select{max-width:260px}.due-text{color:#9d752e!important;font-weight:700}.item-icon.sand{background:var(--gold-soft);color:#9d752e}.document-file-note{font-size:.68rem;color:var(--ink-soft)}
+@media(max-width:560px){.measure-filter-panel label{align-items:stretch;flex-direction:column}.measure-filter-panel select{max-width:none;width:100%}}

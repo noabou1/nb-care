@@ -246,11 +246,14 @@
       <div class="menu-list">
         <button id="cycleMenuItem" class="menu-card" data-go="cycle"><span class="menu-icon blush">◉</span><span><strong>Suivi du cycle</strong><small>Espace privé et estimations indicatives</small></span><b>›</b></button>
         <button class="menu-card" data-go="healthcard"><span class="menu-icon mint">♡</span><span><strong>Fiche santé</strong><small>Informations essentielles et contact d’urgence</small></span><b>›</b></button>
+        <button class="menu-card" data-go="documents"><span class="menu-icon sand">▤</span><span><strong>Documents médicaux</strong><small>Ordonnances, analyses, radios et certificats</small></span><b>›</b></button>
+        <button class="menu-card" data-go="vaccinations"><span class="menu-icon mint">✚</span><span><strong>Vaccinations</strong><small>Doses reçues et prochains rappels</small></span><b>›</b></button>
+        <button class="menu-card" data-go="measures"><span class="menu-icon blush">∿</span><span><strong>Mesures santé</strong><small>Tension, glycémie, poids, température et pouls</small></span><b>›</b></button>
         <button class="menu-card" data-go="history"><span class="menu-icon mint">✓</span><span><strong>Historique des prises</strong><small>Retrouvez les prises enregistrées</small></span><b>›</b></button>
         <button class="menu-card" data-go="doctor"><span class="menu-icon sand">↗</span><span><strong>Résumé pour mon médecin</strong><small>Un récapitulatif lisible de vos traitements</small></span><b>›</b></button>
         <button class="menu-card" data-go="settings"><span class="menu-icon gray">⚙</span><span><strong>Réglages & confidentialité</strong><small>Rappels, mode discret et sauvegarde</small></span><b>›</b></button>
       </div>
-      <div class="about-card"><span class="brand-mark small">✦</span><div><strong>NB Care v0.3</strong><p>Prototype PWA — vos données sont conservées localement sur cet appareil.</p></div></div>
+      <div class="about-card"><span class="brand-mark small">✦</span><div><strong>NB Care v0.4</strong><p>Prototype PWA — vos données sont conservées localement sur cet appareil.</p></div></div>
     </section>
 
 
@@ -264,6 +267,61 @@
       </div>
       <div id="healthCardContent" class="panel health-card-content"></div>
       <div class="action-row"><button id="copyHealthCardBtn" class="secondary">Copier la fiche</button><button id="printHealthCardBtn" class="secondary">Imprimer / PDF</button></div>
+    </section>
+
+    <section id="documents" class="view subview">
+      <div class="section-head"><button class="back-btn" data-go="more" aria-label="Retour">‹</button><div><span class="eyebrow gold">Dossier personnel</span><h2>Documents médicaux</h2></div></div>
+      <details class="panel form-panel" open>
+        <summary><span>Ajouter un document</span><small>Ordonnance, analyse, radio, certificat…</small></summary>
+        <form id="documentForm" class="form-grid details-form">
+          <label>Profil<select id="documentProfile"></select></label>
+          <label>Type<select id="documentType"><option>Ordonnance</option><option>Analyse</option><option>Radiologie</option><option>Certificat</option><option>Compte rendu</option><option>Autre</option></select></label>
+          <label>Titre<input id="documentTitle" required placeholder="Ex. Bilan sanguin" /></label>
+          <label>Date<input id="documentDate" type="date" required /></label>
+          <label class="full">Fichier<input id="documentFile" type="file" accept="application/pdf,image/*,.doc,.docx" required /></label>
+          <label class="full">Note<textarea id="documentNotes" placeholder="Informations utiles…"></textarea></label>
+          <button class="primary full" type="submit">Enregistrer le document</button>
+        </form>
+      </details>
+      <p class="medical-disclaimer">ⓘ Les fichiers sont conservés localement dans ce navigateur. La sauvegarde JSON n’inclut pas les fichiers eux-mêmes.</p>
+      <div class="list-heading"><h3>Mes documents</h3><span id="documentCount" class="count-chip">0</span></div>
+      <div id="documentList" class="card-list"></div>
+    </section>
+
+    <section id="vaccinations" class="view subview">
+      <div class="section-head"><button class="back-btn" data-go="more" aria-label="Retour">‹</button><div><span class="eyebrow gold">Prévention</span><h2>Vaccinations</h2></div></div>
+      <details class="panel form-panel" open>
+        <summary><span>Ajouter une vaccination</span><small>Enregistrer une dose ou un rappel</small></summary>
+        <form id="vaccinationForm" class="form-grid details-form">
+          <label>Profil<select id="vaccinationProfile"></select></label>
+          <label>Vaccin<input id="vaccinationName" required placeholder="Ex. Tétanos" /></label>
+          <label>Date de la dose<input id="vaccinationDate" type="date" required /></label>
+          <label>Prochain rappel<input id="vaccinationNext" type="date" /></label>
+          <label>Statut<select id="vaccinationStatus"><option value="done">Dose effectuée</option><option value="planned">Prévue</option></select></label>
+          <label class="full">Notes<textarea id="vaccinationNotes" placeholder="Lot, centre, observations…"></textarea></label>
+          <div class="form-actions full"><button id="vaccinationSubmitBtn" class="primary" type="submit">Enregistrer</button><button id="cancelVaccinationEdit" class="secondary hidden" type="button">Annuler la modification</button></div>
+        </form>
+      </details>
+      <div class="list-heading"><h3>Suivi des vaccinations</h3><span id="vaccinationCount" class="count-chip">0</span></div>
+      <div id="vaccinationList" class="card-list"></div>
+    </section>
+
+    <section id="measures" class="view subview">
+      <div class="section-head"><button class="back-btn" data-go="more" aria-label="Retour">‹</button><div><span class="eyebrow gold">Suivi personnel</span><h2>Mesures santé</h2></div></div>
+      <details class="panel form-panel" open>
+        <summary><span>Ajouter une mesure</span><small>Conserver votre historique de mesures</small></summary>
+        <form id="measureForm" class="form-grid details-form">
+          <label>Profil<select id="measureProfile"></select></label>
+          <label>Type<select id="measureType"><option value="bloodPressure">Tension artérielle</option><option value="glucose">Glycémie</option><option value="weight">Poids</option><option value="temperature">Température</option><option value="heartRate">Fréquence cardiaque</option></select></label>
+          <label>Valeur<div class="unit-input"><input id="measureValue" required placeholder="Ex. 120/80" /><span id="measureUnit">mmHg</span></div></label>
+          <label>Date et heure<input id="measureDateTime" type="datetime-local" required /></label>
+          <label class="full">Notes<textarea id="measureNotes" placeholder="À jeun, après effort, contexte…"></textarea></label>
+          <button class="primary full" type="submit">Enregistrer la mesure</button>
+        </form>
+      </details>
+      <div class="panel measure-filter-panel"><label>Afficher<select id="measureFilter"><option value="all">Toutes les mesures</option><option value="bloodPressure">Tension artérielle</option><option value="glucose">Glycémie</option><option value="weight">Poids</option><option value="temperature">Température</option><option value="heartRate">Fréquence cardiaque</option></select></label></div>
+      <div class="list-heading"><h3>Historique</h3><span id="measureCount" class="count-chip">0</span></div>
+      <div id="measureList" class="card-list"></div>
     </section>
 
     <section id="cycle" class="view subview">

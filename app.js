@@ -1,7 +1,9 @@
-const STORAGE_KEY = "nbCareDataV3";
-const PREVIOUS_STORAGE_KEY = "nbCareDataV2";
-const OLD_STORAGE_KEY = "nbCareDataV1";
+const STORAGE_KEY = "nbCareDataV4";
+const PREVIOUS_STORAGE_KEY = "nbCareDataV3";
+const LEGACY_STORAGE_KEYS = ["nbCareDataV2", "nbCareDataV1"];
 const ONBOARDING_KEY = "nbCareOnboardingV3";
+const DOC_DB_NAME = "nbCareDocumentsV1";
+const DOC_STORE = "files";
 
 const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`);
 const todayISO = () => {
@@ -10,10 +12,13 @@ const todayISO = () => {
   return new Date(d.getTime() - offset * 60000).toISOString().slice(0, 10);
 };
 const defaultData = () => ({
-  version: 3,
+  version: 4,
   profiles: [{ id: uid(), name: "Mon profil", relation: "Moi", birth: "", blood: "", allergies: "", emergencyName: "", emergencyPhone: "" }],
   medicines: [],
   appointments: [],
+  documents: [],
+  vaccinations: [],
+  measures: [],
   cycle: null,
   taken: {},
   skipped: {},
@@ -36,6 +41,9 @@ function migrate(raw) {
     stockThreshold: Number.isFinite(Number(m.stockThreshold)) ? Number(m.stockThreshold) : 3
   })) : [];
   base.appointments = Array.isArray(raw.appointments) ? raw.appointments : [];
+  base.documents = Array.isArray(raw.documents) ? raw.documents : [];
+  base.vaccinations = Array.isArray(raw.vaccinations) ? raw.vaccinations : [];
+  base.measures = Array.isArray(raw.measures) ? raw.measures : [];
   base.cycle = raw.cycle || null;
   base.taken = raw.taken && typeof raw.taken === "object" ? raw.taken : {};
   base.skipped = raw.skipped && typeof raw.skipped === "object" ? raw.skipped : {};
@@ -46,19 +54,15 @@ function migrate(raw) {
 
 function loadData() {
   try {
-    const v3 = localStorage.getItem(STORAGE_KEY);
-    if (v3) return migrate(JSON.parse(v3));
-    const v2 = localStorage.getItem(PREVIOUS_STORAGE_KEY);
-    if (v2) {
-      const migrated = migrate(JSON.parse(v2));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-      return migrated;
-    }
-    const v1 = localStorage.getItem(OLD_STORAGE_KEY);
-    if (v1) {
-      const migrated = migrate(JSON.parse(v1));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-      return migrated;
+    const current = localStorage.getItem(STORAGE_KEY);
+    if (current) return migrate(JSON.parse(current));
+    for (const key of [PREVIOUS_STORAGE_KEY, ...LEGACY_STORAGE_KEYS]) {
+      const prior = localStorage.getItem(key);
+      if (prior) {
+        const migrated = migrate(JSON.parse(prior));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+        return migrated;
+      }
     }
   } catch (e) {
     console.warn("NB Care: chargement impossible", e);
@@ -101,6 +105,9 @@ function goTo(target) {
   if (target === "history") renderHistory();
   if (target === "doctor") refreshDoctorSelect();
   if (target === "healthcard") renderHealthCard();
+  if (target === "documents") renderDocuments();
+  if (target === "vaccinations") renderVaccinations();
+  if (target === "measures") renderMeasures();
 }
 document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => goTo(btn.dataset.target)));
 document.querySelectorAll("[data-go]").forEach(btn => btn.addEventListener("click", () => goTo(btn.dataset.go)));
@@ -109,6 +116,9 @@ function setDefaults() {
   const today = todayISO();
   document.getElementById("medStart").value ||= today;
   document.getElementById("apptDate").value ||= today;
+  document.getElementById("documentDate").value ||= today;
+  document.getElementById("vaccinationDate").value ||= today;
+  document.getElementById("measureDateTime").value ||= `${today}T${new Date().toTimeString().slice(0,5)}`;
 }
 
 function refreshProfileSelects() {
@@ -118,6 +128,7 @@ function refreshProfileSelects() {
   document.getElementById("doctorProfile").innerHTML = `<option value="all">Toute la famille</option>${options}`;
   const health = document.getElementById("healthProfile");
   if (health) health.innerHTML = options;
+  ["documentProfile","vaccinationProfile","measureProfile"].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=options; });
 }
 
 function renderProfiles() {
@@ -269,8 +280,56 @@ function renderHealthCard() {
     <div class="health-grid"><div><small>Groupe sanguin</small><strong>${escapeHtml(p.blood||"Non renseigné")}</strong></div><div><small>Date de naissance</small><strong>${p.birth?formatDate(p.birth):"Non renseignée"}</strong></div><div class="wide"><small>Allergies connues</small><strong>${escapeHtml(p.allergies||"Aucune renseignée")}</strong></div><div><small>Contact d’urgence</small><strong>${escapeHtml(p.emergencyName||"Non renseigné")}</strong></div><div><small>Téléphone</small><strong>${escapeHtml(p.emergencyPhone||"Non renseigné")}</strong></div></div>
     <h4>Traitements actifs</h4>${meds.length?`<ul>${meds.map(m=>`<li>${escapeHtml(m.name)} — ${escapeHtml(m.dose)} · ${medicineTimes(m).map(escapeHtml).join(" / ")}</li>`).join("")}</ul>`:"<p>Aucun traitement actif enregistré.</p>"}
     <h4>Prochain rendez-vous</h4><p>${next?`${escapeHtml(next.doctor)} — ${formatDate(next.date)} à ${escapeHtml(next.time)}`:"Aucun rendez-vous à venir."}</p>
+    <h4>Vaccinations</h4>${data.vaccinations.filter(v=>v.profileId===p.id).length?`<ul>${data.vaccinations.filter(v=>v.profileId===p.id).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,4).map(v=>`<li>${escapeHtml(v.name)} — ${formatDate(v.date)}${v.nextDate?` · rappel ${formatDate(v.nextDate)}`:""}</li>`).join("")}</ul>`:"<p>Aucune vaccination enregistrée.</p>"}
+    <h4>Dernières mesures</h4>${latestMeasuresForProfile(p.id).length?`<ul>${latestMeasuresForProfile(p.id).map(m=>{const meta=measureMeta[m.type]||{label:m.type,unit:""};return `<li>${escapeHtml(meta.label)} : ${escapeHtml(m.value)} ${escapeHtml(meta.unit)} — ${formatDateTime(m.dateTime)}</li>`}).join("")}</ul>`:"<p>Aucune mesure enregistrée.</p>"}
     <p class="medical-disclaimer">Cette fiche reprend uniquement les informations saisies dans NB Care et ne remplace pas un dossier médical officiel.</p>`;
 }
+
+
+// ---------- Documents médicaux (fichiers dans IndexedDB) ----------
+function openDocumentDB() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) return reject(new Error("IndexedDB non disponible"));
+    const req = indexedDB.open(DOC_DB_NAME, 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(DOC_STORE)) req.result.createObjectStore(DOC_STORE, { keyPath:"id" }); };
+    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+  });
+}
+async function storeDocumentFile(id, file) {
+  const db = await openDocumentDB();
+  return new Promise((resolve,reject)=>{ const tx=db.transaction(DOC_STORE,"readwrite"); tx.objectStore(DOC_STORE).put({id, blob:file, name:file.name, type:file.type, size:file.size}); tx.oncomplete=()=>{db.close();resolve();}; tx.onerror=()=>{db.close();reject(tx.error);}; });
+}
+async function getDocumentFile(id) {
+  const db = await openDocumentDB();
+  return new Promise((resolve,reject)=>{ const tx=db.transaction(DOC_STORE,"readonly"); const req=tx.objectStore(DOC_STORE).get(id); req.onsuccess=()=>{db.close();resolve(req.result||null);}; req.onerror=()=>{db.close();reject(req.error);}; });
+}
+async function removeDocumentFile(id) {
+  try { const db=await openDocumentDB(); await new Promise((resolve,reject)=>{const tx=db.transaction(DOC_STORE,"readwrite"); tx.objectStore(DOC_STORE).delete(id); tx.oncomplete=resolve; tx.onerror=()=>reject(tx.error);}); db.close(); } catch(e){ console.warn(e); }
+}
+function formatBytes(n=0){ if(n<1024)return `${n} o`; if(n<1024*1024)return `${(n/1024).toFixed(1)} Ko`; return `${(n/1024/1024).toFixed(1)} Mo`; }
+function renderDocuments() {
+  refreshProfileSelects(); const list=document.getElementById("documentList"); if(!list)return;
+  document.getElementById("documentCount").textContent=data.documents.length;
+  if(!data.documents.length){ list.innerHTML='<div class="empty-card">Aucun document médical enregistré.</div>'; return; }
+  list.innerHTML=[...data.documents].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(d=>`<article class="item-card has-actions"><div class="item-icon">▤</div><div class="item-main"><h4>${escapeHtml(d.title)}</h4><span class="badge">${escapeHtml(d.type)}</span><p>${escapeHtml(profileName(d.profileId))} · ${formatDate(d.date)}</p><p>${escapeHtml(d.fileName||"Fichier")} · ${formatBytes(d.fileSize||0)}</p>${d.notes?`<p>${escapeHtml(d.notes)}</p>`:""}</div><div class="actions"><button class="small-btn primary-action" onclick="openDocument('${d.id}')">Ouvrir</button><button class="small-btn danger" onclick="deleteDocument('${d.id}')">Supprimer</button></div></article>`).join("");
+}
+window.openDocument=async id=>{ const meta=data.documents.find(d=>d.id===id); if(!meta)return; try{const stored=await getDocumentFile(meta.fileId); if(!stored){toast("Fichier introuvable sur cet appareil.");return;} const url=URL.createObjectURL(stored.blob); window.open(url,"_blank","noopener"); setTimeout(()=>URL.revokeObjectURL(url),60000);}catch{toast("Impossible d’ouvrir ce document.");} };
+window.deleteDocument=async id=>{ const meta=data.documents.find(d=>d.id===id); if(!meta||!confirm("Supprimer ce document de NB Care ?"))return; await removeDocumentFile(meta.fileId); data.documents=data.documents.filter(d=>d.id!==id); saveData(); toast("Document supprimé."); };
+
+// ---------- Vaccinations ----------
+let editingVaccinationId=null;
+function renderVaccinations(){ refreshProfileSelects(); const list=document.getElementById("vaccinationList"); if(!list)return; document.getElementById("vaccinationCount").textContent=data.vaccinations.length; if(!data.vaccinations.length){list.innerHTML='<div class="empty-card">Aucune vaccination enregistrée.</div>';return;} const today=todayISO(); list.innerHTML=[...data.vaccinations].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(v=>{const due=v.nextDate&&v.nextDate>=today; return `<article class="item-card has-actions"><div class="item-icon ${due?'sand':''}">✚</div><div class="item-main"><h4>${escapeHtml(v.name)}</h4><span class="badge">${escapeHtml(profileName(v.profileId))}</span><p>${v.status==='planned'?'Prévue':'Dose effectuée'} · ${formatDate(v.date)}</p>${v.nextDate?`<p class="${due?'due-text':''}">Prochain rappel : ${formatDate(v.nextDate)}</p>`:""}${v.notes?`<p>${escapeHtml(v.notes)}</p>`:""}</div><div class="actions"><button class="small-btn" onclick="editVaccination('${v.id}')">Modifier</button><button class="small-btn danger" onclick="deleteVaccination('${v.id}')">Supprimer</button></div></article>`}).join(""); }
+window.editVaccination=id=>{const v=data.vaccinations.find(x=>x.id===id);if(!v)return;editingVaccinationId=id;goTo("vaccinations");document.getElementById("vaccinationProfile").value=v.profileId;document.getElementById("vaccinationName").value=v.name||"";document.getElementById("vaccinationDate").value=v.date||todayISO();document.getElementById("vaccinationNext").value=v.nextDate||"";document.getElementById("vaccinationStatus").value=v.status||"done";document.getElementById("vaccinationNotes").value=v.notes||"";document.getElementById("vaccinationSubmitBtn").textContent="Enregistrer les modifications";document.getElementById("cancelVaccinationEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});};
+window.deleteVaccination=id=>{if(!confirm("Supprimer cette vaccination ?"))return;data.vaccinations=data.vaccinations.filter(v=>v.id!==id);saveData();toast("Vaccination supprimée.");};
+function resetVaccinationForm(){editingVaccinationId=null;document.getElementById("vaccinationSubmitBtn").textContent="Enregistrer";document.getElementById("cancelVaccinationEdit").classList.add("hidden");}
+
+// ---------- Mesures santé ----------
+const measureMeta={bloodPressure:{label:"Tension artérielle",unit:"mmHg",placeholder:"120/80"},glucose:{label:"Glycémie",unit:"mg/dL",placeholder:"95"},weight:{label:"Poids",unit:"kg",placeholder:"72.5"},temperature:{label:"Température",unit:"°C",placeholder:"37.0"},heartRate:{label:"Fréquence cardiaque",unit:"bpm",placeholder:"72"}};
+function updateMeasureFields(){const m=measureMeta[document.getElementById("measureType").value];document.getElementById("measureUnit").textContent=m.unit;document.getElementById("measureValue").placeholder=`Ex. ${m.placeholder}`;}
+function formatDateTime(v){if(!v)return"";return new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(v));}
+function renderMeasures(){refreshProfileSelects();const list=document.getElementById("measureList");if(!list)return;const filter=document.getElementById("measureFilter")?.value||"all";const entries=[...data.measures].filter(m=>filter==="all"||m.type===filter).sort((a,b)=>(b.dateTime||"").localeCompare(a.dateTime||""));document.getElementById("measureCount").textContent=entries.length;if(!entries.length){list.innerHTML='<div class="empty-card">Aucune mesure enregistrée pour ce filtre.</div>';return;}list.innerHTML=entries.map(m=>{const meta=measureMeta[m.type]||{label:m.type,unit:""};return `<article class="item-card has-actions"><div class="item-icon">∿</div><div class="item-main"><h4>${escapeHtml(meta.label)} — ${escapeHtml(m.value)} ${escapeHtml(meta.unit)}</h4><span class="badge">${escapeHtml(profileName(m.profileId))}</span><p>${formatDateTime(m.dateTime)}</p>${m.notes?`<p>${escapeHtml(m.notes)}</p>`:""}</div><div class="actions"><button class="small-btn danger" onclick="deleteMeasure('${m.id}')">Supprimer</button></div></article>`}).join("");}
+window.deleteMeasure=id=>{if(!confirm("Supprimer cette mesure ?"))return;data.measures=data.measures.filter(m=>m.id!==id);saveData();toast("Mesure supprimée.");};
+function latestMeasuresForProfile(profileId){const result=[];Object.keys(measureMeta).forEach(type=>{const m=data.measures.filter(x=>x.profileId===profileId&&x.type===type).sort((a,b)=>(b.dateTime||"").localeCompare(a.dateTime||""))[0];if(m)result.push(m);});return result;}
 
 function renderCycle() {
   const box = document.getElementById("cycleResult");
@@ -326,7 +385,7 @@ function generateDoctorSummary() {
 }
 
 function renderAll() {
-  renderProfiles(); renderMedicines(); renderAppointments(); renderCycle(); renderDashboard(); renderMore(); if (document.getElementById("healthProfile")) renderHealthCard(); setDefaults();
+  renderProfiles(); renderMedicines(); renderAppointments(); renderCycle(); renderDashboard(); renderMore(); renderDocuments(); renderVaccinations(); renderMeasures(); if (document.getElementById("healthProfile")) renderHealthCard(); setDefaults();
 }
 
 // Forms
@@ -424,6 +483,20 @@ window.snoozeMedicine = id => {
   saveData(false); toast("Rappel reporté de 10 minutes.");
 };
 
+
+// Forms v0.4
+document.getElementById("documentForm").addEventListener("submit", async e=>{
+  e.preventDefault(); const file=document.getElementById("documentFile").files?.[0]; if(!file)return;
+  if(file.size>8*1024*1024){toast("Fichier trop volumineux : maximum 8 Mo dans cette version.");return;}
+  const id=uid(), fileId=`file-${id}`;
+  try{await storeDocumentFile(fileId,file);data.documents.push({id,fileId,profileId:document.getElementById("documentProfile").value,type:document.getElementById("documentType").value,title:document.getElementById("documentTitle").value.trim(),date:document.getElementById("documentDate").value,notes:document.getElementById("documentNotes").value.trim(),fileName:file.name,fileType:file.type,fileSize:file.size});e.target.reset();setDefaults();saveData();toast("Document enregistré sur cet appareil.");}catch(err){console.error(err);toast("Impossible d’enregistrer ce fichier dans le navigateur.");}
+});
+document.getElementById("vaccinationForm").addEventListener("submit",e=>{e.preventDefault();const payload={profileId:document.getElementById("vaccinationProfile").value,name:document.getElementById("vaccinationName").value.trim(),date:document.getElementById("vaccinationDate").value,nextDate:document.getElementById("vaccinationNext").value,status:document.getElementById("vaccinationStatus").value,notes:document.getElementById("vaccinationNotes").value.trim()};if(editingVaccinationId){const idx=data.vaccinations.findIndex(v=>v.id===editingVaccinationId);if(idx>=0)data.vaccinations[idx]={...data.vaccinations[idx],...payload};}else data.vaccinations.push({id:uid(),...payload});e.target.reset();resetVaccinationForm();setDefaults();saveData();toast("Vaccination enregistrée.");});
+document.getElementById("cancelVaccinationEdit").addEventListener("click",()=>{document.getElementById("vaccinationForm").reset();resetVaccinationForm();setDefaults();});
+document.getElementById("measureType").addEventListener("change",updateMeasureFields);
+document.getElementById("measureFilter").addEventListener("change",renderMeasures);
+document.getElementById("measureForm").addEventListener("submit",e=>{e.preventDefault();const type=document.getElementById("measureType").value;const value=document.getElementById("measureValue").value.trim();if(type==="bloodPressure"&&!/^\d{2,3}\s*\/\s*\d{2,3}$/.test(value)){toast("Pour la tension, utilisez le format 120/80.");return;}if(type!=="bloodPressure"&&!Number.isFinite(Number(value.replace(",",".")))){toast("Saisissez une valeur numérique valide.");return;}data.measures.push({id:uid(),profileId:document.getElementById("measureProfile").value,type,value,dateTime:document.getElementById("measureDateTime").value,notes:document.getElementById("measureNotes").value.trim()});e.target.reset();updateMeasureFields();setDefaults();saveData();toast("Mesure enregistrée.");});
+
 // Notifications
 async function requestNotifications() {
   if (!("Notification" in window)) { toast("Notifications non prises en charge sur cet appareil."); return; }
@@ -484,7 +557,7 @@ document.getElementById("importDataInput").addEventListener("change", async e =>
 });
 document.getElementById("resetDataBtn").addEventListener("click", () => {
   if (!confirm("Effacer toutes les données NB Care enregistrées sur cet appareil ?")) return;
-  data = defaultData(); localStorage.removeItem(OLD_STORAGE_KEY); localStorage.removeItem(PREVIOUS_STORAGE_KEY); saveData(); toast("NB Care a été réinitialisé."); goTo("home");
+  data = defaultData(); [PREVIOUS_STORAGE_KEY, ...LEGACY_STORAGE_KEYS].forEach(k=>localStorage.removeItem(k)); saveData(); toast("NB Care a été réinitialisé."); goTo("home");
 });
 
 // Onboarding
@@ -499,4 +572,4 @@ document.getElementById("finishOnboarding").addEventListener("click", () => {
 document.getElementById("showOnboardingBtn").addEventListener("click", () => { document.getElementById("onboardingName").value = data.profiles[0]?.name || ""; showOnboarding(); });
 
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("service-worker.js").catch(console.warn));
-updateFrequencyFields(); renderAll();
+updateFrequencyFields(); updateMeasureFields(); renderAll();

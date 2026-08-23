@@ -1,4 +1,4 @@
-# NB Care v0.3 — PWA
+# NB Care v0.4 — PWA
 
 NB Care est un prototype PWA d’assistant santé familial. Cette version sert à valider l’interface, les usages et les fonctions avant une future version mobile native/Flutter.
 
@@ -39,4 +39,14 @@ Puis ouvrir `http://localhost:8000`.
 Cette version stocke les données dans `localStorage`. C’est adapté au prototype mais pas à une version finale manipulant durablement des données de santé. Une version de production devra prévoir un stockage local chiffré, une authentification/verrouillage et une politique de confidentialité adaptée.
 
 ## Limite importante des notifications
-Une PWA web ne garantit pas les rappels locaux programmés lorsque l’application est totalement fermée. NB Care v0.3 permet de valider l’expérience. Pour la version 1.0, une application Flutter avec notifications locales natives est recommandée.
+Une PWA web ne garantit pas les rappels locaux programmés lorsque l’application est totalement fermée. NB Care v0.4 permet de valider l’expérience. Pour la version 1.0, une application Flutter avec notifications locales natives est recommandée.
+
+
+## Nouveautés v0.4
+- Documents médicaux conservés localement dans IndexedDB (PDF/images, max 8 Mo par fichier).
+- Suivi des vaccinations et rappels.
+- Mesures santé : tension, glycémie, poids, température et fréquence cardiaque.
+- Fiche santé enrichie avec vaccinations et dernières mesures.
+- Migration automatique des données v0.3 vers v0.4.
+
+> La sauvegarde JSON n'inclut pas les fichiers médicaux eux-mêmes dans cette version.
