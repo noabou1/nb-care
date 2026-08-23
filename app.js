@@ -82,7 +82,7 @@ function escapeHtml(value = "") {
 const LANGUAGE_LOCALES = { fr:"fr-FR", en:"en-US", ar:"ar-MA", es:"es-ES" };
 const UI_TRANSLATIONS = {
   en: {
-    "Votre santé, au bon moment.":"Your health, at the right time.", "Bienvenue":"Welcome", "Votre santé, sans jamais rien oublier.":"Your health, without ever forgetting anything.",
+    "Votre santé, sans oubli":"Never miss what matters", "Bienvenue":"Welcome", "Votre santé, sans jamais rien oublier.":"Your health, without ever forgetting anything.",
     "Votre prénom":"Your first name", "Commencer":"Get started", "Aujourd’hui":"Today", "Médicaments actifs":"Active medicines", "Rendez-vous à venir":"Upcoming appointments", "Profils familiaux":"Family profiles",
     "Recherche globale":"Global search", "Assistant":"Assistant", "À surveiller":"Needs attention", "Votre journée":"Your day", "Prochains rappels":"Upcoming reminders", "+ Ajouter":"+ Add", "Suivi":"Tracking", "Régularité sur 7 jours":"7-day adherence",
     "Traitements":"Treatments", "Médicaments":"Medicines", "Ajouter un médicament":"Add a medicine", "Créer un rappel de prise":"Create a dose reminder", "Profil":"Profile", "Nom du médicament":"Medicine name", "Dose":"Dose", "Fréquence":"Frequency", "Date de début":"Start date", "Nombre de jours":"Number of days", "Stock initial":"Initial stock", "Seuil d’alerte stock":"Low-stock threshold", "Instructions":"Instructions", "Enregistrer et être rappelé":"Save and remind me", "Traitements actifs":"Active treatments",
@@ -95,7 +95,7 @@ const UI_TRANSLATIONS = {
     "Copier la fiche":"Copy health card", "Imprimer / PDF":"Print / PDF", "Partage":"Sharing", "Résumé médecin":"Doctor summary", "Générer le résumé":"Generate summary", "Copier":"Copy", "Changer de langue":"Change language", "Choisir la langue":"Choose language"
   },
   es: {
-    "Votre santé, au bon moment.":"Tu salud, en el momento adecuado.", "Bienvenue":"Bienvenido", "Votre santé, sans jamais rien oublier.":"Tu salud, sin olvidar nunca nada.",
+    "Votre santé, sans oubli":"Tu salud, sin olvidos", "Bienvenue":"Bienvenido", "Votre santé, sans jamais rien oublier.":"Tu salud, sin olvidar nunca nada.",
     "Votre prénom":"Tu nombre", "Commencer":"Comenzar", "Aujourd’hui":"Hoy", "Médicaments actifs":"Medicamentos activos", "Rendez-vous à venir":"Próximas citas", "Profils familiaux":"Perfiles familiares",
     "Recherche globale":"Búsqueda global", "Assistant":"Asistente", "À surveiller":"A vigilar", "Votre journée":"Tu día", "Prochains rappels":"Próximos recordatorios", "+ Ajouter":"+ Añadir", "Suivi":"Seguimiento", "Régularité sur 7 jours":"Adherencia de 7 días",
     "Traitements":"Tratamientos", "Médicaments":"Medicamentos", "Ajouter un médicament":"Añadir medicamento", "Créer un rappel de prise":"Crear recordatorio de toma", "Profil":"Perfil", "Nom du médicament":"Nombre del medicamento", "Dose":"Dosis", "Fréquence":"Frecuencia", "Date de début":"Fecha de inicio", "Nombre de jours":"Número de días", "Stock initial":"Stock inicial", "Seuil d’alerte stock":"Umbral de stock bajo", "Instructions":"Instrucciones", "Enregistrer et être rappelé":"Guardar y recordar", "Traitements actifs":"Tratamientos activos",
@@ -107,7 +107,7 @@ const UI_TRANSLATIONS = {
     "Accueil":"Inicio", "Famille":"Familia", "Français":"Francés", "Mes documents":"Mis documentos", "Prévention":"Prevención", "Suivi des vaccinations":"Seguimiento de vacunas", "Suivi personnel":"Seguimiento personal", "Toutes les mesures":"Todas las mediciones", "Tension artérielle":"Presión arterial", "Glycémie":"Glucemia", "Poids":"Peso", "Température":"Temperatura", "Fréquence cardiaque":"Frecuencia cardíaca", "Copier la fiche":"Copiar ficha", "Imprimer / PDF":"Imprimir / PDF", "Changer de langue":"Cambiar idioma", "Choisir la langue":"Elegir idioma"
   },
   ar: {
-    "Votre santé, au bon moment.":"صحتك، في الوقت المناسب.", "Bienvenue":"مرحباً", "Votre santé, sans jamais rien oublier.":"صحتك، دون أن تنسى شيئاً.",
+    "Votre santé, sans oubli":"صحتك، بلا نسيان", "Bienvenue":"مرحباً", "Votre santé, sans jamais rien oublier.":"صحتك، دون أن تنسى شيئاً.",
     "Votre prénom":"اسمك", "Commencer":"ابدأ", "Aujourd’hui":"اليوم", "Médicaments actifs":"الأدوية النشطة", "Rendez-vous à venir":"المواعيد القادمة", "Profils familiaux":"ملفات العائلة",
     "Recherche globale":"بحث شامل", "Assistant":"المساعد", "À surveiller":"يحتاج إلى انتباه", "Votre journée":"يومك", "Prochains rappels":"التذكيرات القادمة", "+ Ajouter":"+ إضافة", "Suivi":"المتابعة", "Régularité sur 7 jours":"الالتزام خلال 7 أيام",
     "Traitements":"العلاجات", "Médicaments":"الأدوية", "Ajouter un médicament":"إضافة دواء", "Créer un rappel de prise":"إنشاء تذكير بالجرعة", "Profil":"الملف", "Nom du médicament":"اسم الدواء", "Dose":"الجرعة", "Fréquence":"التكرار", "Date de début":"تاريخ البدء", "Nombre de jours":"عدد الأيام", "Stock initial":"المخزون الأولي", "Seuil d’alerte stock":"حد تنبيه المخزون", "Instructions":"التعليمات", "Enregistrer et être rappelé":"حفظ وتذكيري", "Traitements actifs":"العلاجات النشطة",
@@ -289,6 +289,45 @@ function getUpcoming() {
   const appointments = data.appointments.filter(a => a.date >= today).map(a => ({ type:"appointment", title:a.doctor, when:a.date === today ? a.time : formatShortDate(a.date), key:`${a.date}T${a.time}`, profile:profileName(a.profileId) }));
   return [...doses, ...appointments].sort((a,b) => a.key.localeCompare(b.key)).slice(0, 6);
 }
+
+function dashboardSummaryText(total, pending, done, skipped) {
+  const lang = currentLanguage();
+
+  if (total === 0) {
+    return {
+      fr: "Aucune prise prévue pour aujourd’hui.",
+      en: "No doses scheduled for today.",
+      es: "No hay tomas previstas para hoy.",
+      ar: "لا توجد جرعات مقررة اليوم."
+    }[lang];
+  }
+
+  if (pending === 0) {
+    if (skipped > 0) {
+      return {
+        fr: `${done} prise(s) effectuée(s), ${skipped} ignorée(s) aujourd’hui.`,
+        en: `${done} taken, ${skipped} skipped today.`,
+        es: `${done} tomada(s), ${skipped} omitida(s) hoy.`,
+        ar: `تم أخذ ${done} وتجاوز ${skipped} اليوم.`
+      }[lang];
+    }
+
+    return {
+      fr: "Toutes les prises du jour sont enregistrées.",
+      en: "All today's doses are recorded.",
+      es: "Todas las tomas de hoy están registradas.",
+      ar: "تم تسجيل جميع جرعات اليوم."
+    }[lang];
+  }
+
+  return {
+    fr: `Il vous reste ${pending} prise${pending > 1 ? "s" : ""} aujourd’hui.`,
+    en: `You have ${pending} dose${pending > 1 ? "s" : ""} left today.`,
+    es: `Te quedan ${pending} toma${pending > 1 ? "s" : ""} hoy.`,
+    ar: `تبقّت لك ${pending} جرعة اليوم.`
+  }[lang];
+}
+
 function renderDashboard() {
   const today = todayISO();
   const doses = getTodayDoses();
@@ -304,7 +343,7 @@ function renderDashboard() {
   const circumference = 251.2;
   const ratio = doses.length ? done / doses.length : 0;
   document.getElementById("ringValue").style.strokeDashoffset = String(circumference * (1 - ratio));
-  document.getElementById("summaryText").textContent = doses.length === 0 ? "Aucune prise prévue pour aujourd’hui." : pending === 0 ? (skipped ? `${done} prise(s) effectuée(s), ${skipped} ignorée(s) aujourd’hui.` : "Toutes les prises du jour sont enregistrées.") : `Il vous reste ${pending} prise${pending > 1 ? "s" : ""} aujourd’hui.`;
+  document.getElementById("summaryText").textContent = dashboardSummaryText(doses.length, pending, done, skipped);
   document.getElementById("upcomingList").innerHTML = upcoming.length ? upcoming.map(i => `<div class="timeline-item ${i.type === "appointment" ? "appointment" : ""}">
     <div class="timeline-icon">${i.type === "medicine" ? "💊" : "◫"}</div>
     <div class="timeline-main"><strong>${escapeHtml(i.title)}</strong><small>${escapeHtml(i.profile)}</small></div>
